@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { ArrowRight, LoaderCircle } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
@@ -39,30 +39,44 @@ function StudentRegistrationRoute() {
   return <AccountPage mode="create-account" localDemo={false} onCreateStudent={createStudentAccount} onVerifyStudentSignup={verifyStudentAccount} onResendStudentSignupCode={resendStudentSignupCode} />;
 }
 
-function PasswordRecoveryRoute({ mode }: { mode: 'forgot-password' | 'reset-password' }) {
-  const [verifiedRecoveryEmail, setVerifiedRecoveryEmail] = useState<string | null>(null);
+const recoveryEmailStorageKey = 'libtrack.password-recovery-email';
+
+function PasswordRecoveryRoute({ mode }: { mode: 'forgot-password' | 'verify-recovery-code' | 'reset-password' }) {
+  const queryEmail = new URLSearchParams(window.location.search).get('email')?.trim().toLowerCase() ?? '';
+
+  if (mode === 'reset-password' && (!queryEmail || sessionStorage.getItem(recoveryEmailStorageKey)?.toLowerCase() !== queryEmail)) {
+    const target = queryEmail ? `/forgot-password?email=${encodeURIComponent(queryEmail)}` : '/forgot-password';
+    return <Navigate to={target} replace />;
+  }
 
   async function requestPasswordReset(email: string) {
     if (!supabase) throw new Error('Password recovery is not configured for this site.');
+    sessionStorage.removeItem(recoveryEmailStorageKey);
     const { error } = await supabase.auth.resetPasswordForEmail(email);
     if (error) throw new Error(error.message);
   }
 
-  async function updatePassword(email: string, token: string, password: string) {
-    if (!supabase) throw new Error('Password reset is not configured for this site.');
+  async function verifyRecoveryCode(email: string, token: string) {
+    if (!supabase) throw new Error('Password recovery is not configured for this site.');
     const normalizedEmail = email.trim().toLowerCase();
-    if (verifiedRecoveryEmail !== normalizedEmail) {
-      const { error: verifyError } = await supabase.auth.verifyOtp({ email: normalizedEmail, token: token.trim(), type: 'recovery' });
-      if (verifyError) throw new Error(verifyError.message);
-      setVerifiedRecoveryEmail(normalizedEmail);
-    }
+    const { data, error } = await supabase.auth.verifyOtp({ email: normalizedEmail, token: token.trim(), type: 'recovery' });
+    if (error) throw new Error(error.message);
+    if (!data.session) throw new Error('The code was accepted but no recovery session was returned. Request a new code and try again.');
+    sessionStorage.setItem(recoveryEmailStorageKey, normalizedEmail);
+  }
+
+  async function updatePassword(password: string) {
+    if (!supabase) throw new Error('Password reset is not configured for this site.');
+    const verifiedEmail = sessionStorage.getItem(recoveryEmailStorageKey)?.trim().toLowerCase();
+    const { data, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || !verifiedEmail || data.session?.user.email?.trim().toLowerCase() !== verifiedEmail) throw new Error('Verify your recovery code before setting a new password.');
     const { error } = await supabase.auth.updateUser({ password });
     if (error) throw new Error(error.message);
     await supabase.auth.signOut({ scope: 'local' });
-    setVerifiedRecoveryEmail(null);
+    sessionStorage.removeItem(recoveryEmailStorageKey);
   }
 
-  return <AccountPage mode={mode} localDemo={false} onRequestPasswordReset={requestPasswordReset} onResetPassword={updatePassword} />;
+  return <AccountPage mode={mode} localDemo={false} onRequestPasswordReset={requestPasswordReset} onVerifyRecoveryCode={verifyRecoveryCode} onResetPassword={updatePassword} />;
 }
 
 function GoogleCallbackRoute() {
@@ -145,6 +159,7 @@ export default function AppRoutes() {
       ? <AccountPage mode="create-account" localDemo />
       : <StudentSignupProvider><StudentRegistrationRoute /></StudentSignupProvider>} />
     <Route path="/forgot-password" element={localDemoMode ? <AccountPage mode="forgot-password" localDemo /> : <PasswordRecoveryRoute mode="forgot-password" />} />
+    <Route path="/verify-recovery-code" element={localDemoMode ? <AccountPage mode="verify-recovery-code" localDemo /> : <PasswordRecoveryRoute mode="verify-recovery-code" />} />
     <Route path="/reset-password" element={localDemoMode ? <AccountPage mode="reset-password" localDemo /> : <PasswordRecoveryRoute mode="reset-password" />} />
     <Route path="/auth/callback" element={<WithAuth><GoogleCallbackRoute /></WithAuth>} />
     <Route path="/dashboard" element={<WithAuth><DashboardRoute /></WithAuth>} />
