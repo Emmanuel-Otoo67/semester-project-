@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.libtrack.support.api.SupportRequest;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLParameters;
@@ -33,6 +34,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ResendSupportEmailServiceTest {
     private final ObjectMapper mapper = new ObjectMapper();
+
+    @Test
+    void marksConfiguredConstructorForSpringInjection() {
+        var constructor = java.util.Arrays.stream(ResendSupportEmailService.class.getConstructors())
+                .filter(candidate -> candidate.isAnnotationPresent(Autowired.class))
+                .findFirst();
+        assertTrue(constructor.isPresent(), "Spring must select the configuration constructor when multiple constructors exist.");
+        assertEquals(3, constructor.orElseThrow().getParameterCount());
+    }
 
     @Test
     void sendsPlainTextToFixedRecipientWithReplyToAndApiAuthorization() throws Exception {

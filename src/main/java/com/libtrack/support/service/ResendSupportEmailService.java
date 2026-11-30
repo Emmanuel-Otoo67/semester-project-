@@ -2,6 +2,7 @@ package com.libtrack.support.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.libtrack.support.api.SupportRequest;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +23,7 @@ public class ResendSupportEmailService implements SupportEmailService {
     private final String apiKey;
     private final String from;
 
+    @Autowired
     public ResendSupportEmailService(ObjectMapper mapper,
                                      @Value("${libtrack.support.resend-api-key:}") String apiKey,
                                      @Value("${libtrack.support.resend-from-email:}") String from) {
