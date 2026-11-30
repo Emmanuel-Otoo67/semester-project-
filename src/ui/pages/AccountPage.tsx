@@ -16,6 +16,12 @@ type AccountPageProps = {
   sessionPresent?: boolean;
   onRetry?: () => Promise<void>;
   onSignOut?: () => Promise<void>;
+  onGoogleSignIn?: (audience: 'STUDENT' | 'STAFF') => Promise<void>;
+  onRequestPasswordReset?: (email: string) => Promise<void>;
+  onResetPassword?: (password: string) => Promise<void>;
+  onVerifyStudentSignup?: (details: StudentSignupDetails, email: string, token: string) => Promise<void>;
+  onResendStudentSignupCode?: (email: string) => Promise<void>;
+  recoveryStatus?: 'checking' | 'ready' | 'invalid';
   onCreateStudent?: (details: StudentSignupDetails, email: string, password: string) => Promise<'confirmation' | 'ready'>;
 };
 
@@ -26,7 +32,7 @@ const titleByMode: Record<AccountMode, string> = {
   'reset-password': 'Reset password',
 };
 
-export default function AccountPage({ mode, localDemo, onSignIn, signInAudience = 'STUDENT', authError, signInDisabled, sessionPresent, onRetry, onSignOut, onCreateStudent }: AccountPageProps) {
+export default function AccountPage({ mode, localDemo, onSignIn, signInAudience = 'STUDENT', authError, signInDisabled, sessionPresent, onRetry, onSignOut, onGoogleSignIn, onRequestPasswordReset, onResetPassword, onVerifyStudentSignup, onResendStudentSignupCode, recoveryStatus, onCreateStudent }: AccountPageProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const [indexNumber, setIndexNumber] = useState('');
@@ -38,24 +44,28 @@ export default function AccountPage({ mode, localDemo, onSignIn, signInAudience 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
+  const [otp, setOtp] = useState('');
+  const [awaitingOtp, setAwaitingOtp] = useState(false);
+  const [passwordUpdated, setPasswordUpdated] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
   const title = mode === 'sign-in' ? `${signInAudience === 'STAFF' ? 'Staff' : 'Student'} sign in` : titleByMode[mode];
-  const asksEmail = mode !== 'reset-password';
-  const asksPassword = mode === 'sign-in' || mode === 'create-account' || mode === 'reset-password';
-  const asksConfirmation = mode === 'create-account' || mode === 'reset-password';
+  const asksEmail = mode !== 'reset-password' && !(mode === 'create-account' && awaitingOtp);
+  const asksPassword = mode === 'sign-in' || (mode === 'create-account' && !awaitingOtp) || mode === 'reset-password';
+  const asksConfirmation = (mode === 'create-account' && !awaitingOtp) || mode === 'reset-password';
   const isNewPassword = mode === 'create-account' || mode === 'reset-password';
 
   function validate() {
     const next: Record<string, string> = {};
-    if (mode === 'create-account' && !indexNumber.trim()) next.indexNumber = 'Enter your student index number.';
-    if (mode === 'create-account' && !firstName.trim()) next.firstName = 'Enter your first name.';
-    if (mode === 'create-account' && !lastName.trim()) next.lastName = 'Enter your last name.';
-    if (mode === 'create-account' && !programme.trim()) next.programme = 'Enter your programme or department.';
-    if (mode === 'create-account' && !level.trim()) next.level = 'Enter your level or year.';
-    if (mode === 'create-account' && phone.trim() && phone.replace(/\D/g, '').length < 7) next.phone = 'Enter a valid telephone number.';
+    if (mode === 'create-account' && awaitingOtp && !/^\d{6}$/.test(otp.trim())) next.otp = 'Enter the 6-digit code from your email.';
+    if (mode === 'create-account' && !awaitingOtp && !indexNumber.trim()) next.indexNumber = 'Enter your student index number.';
+    if (mode === 'create-account' && !awaitingOtp && !firstName.trim()) next.firstName = 'Enter your first name.';
+    if (mode === 'create-account' && !awaitingOtp && !lastName.trim()) next.lastName = 'Enter your last name.';
+    if (mode === 'create-account' && !awaitingOtp && !programme.trim()) next.programme = 'Enter your programme or department.';
+    if (mode === 'create-account' && !awaitingOtp && !level.trim()) next.level = 'Enter your level or year.';
+    if (mode === 'create-account' && !awaitingOtp && phone.trim() && phone.replace(/\D/g, '').length < 7) next.phone = 'Enter a valid telephone number.';
     if (asksEmail) {
       if (!email.trim()) next.email = 'Enter your email address.';
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = 'Enter a valid email address.';
@@ -105,6 +115,16 @@ export default function AccountPage({ mode, localDemo, onSignIn, signInAudience 
 
     if (mode === 'create-account') {
       if (localDemo) navigate('/dashboard');
+      else if (awaitingOtp) {
+        if (!onVerifyStudentSignup) { setFeedback({ kind: 'error', text: 'Email verification is not available here. Try again later.' }); return; }
+        setSubmitting(true);
+        try {
+          await onVerifyStudentSignup({ indexNumber: indexNumber.trim(), firstName: firstName.trim(), lastName: lastName.trim(), programme: programme.trim(), level: level.trim(), ...(phone.trim() ? { phone: phone.trim() } : {}) }, email.trim(), otp);
+          setOtp('');
+          navigate('/student');
+        } catch (cause) { setFeedback({ kind: 'error', text: cause instanceof Error ? cause.message : 'Could not verify your email. Check the code and try again.' }); }
+        finally { setSubmitting(false); }
+      }
       else {
         if (!onCreateStudent) { setFeedback({ kind: 'error', text: 'Student account creation is not configured. Try again later.' }); return; }
         setSubmitting(true);
@@ -112,7 +132,7 @@ export default function AccountPage({ mode, localDemo, onSignIn, signInAudience 
           const result = await onCreateStudent({ indexNumber: indexNumber.trim(), firstName: firstName.trim(), lastName: lastName.trim(), programme: programme.trim(), level: level.trim(), ...(phone.trim() ? { phone: phone.trim() } : {}) }, email.trim(), password);
           setPassword(''); setConfirmation('');
           if (result === 'ready') navigate('/student');
-          else setFeedback({ kind: 'success', text: 'Your account was created. Check your email, then sign in to continue.' });
+          else { setAwaitingOtp(true); setFeedback({ kind: 'success', text: 'We sent a 6-digit verification code to your email. Enter it below to finish creating your account.' }); }
         } catch (cause) { setFeedback({ kind: 'error', text: cause instanceof Error ? cause.message : 'Could not create your student account. Check your details and try again.' }); }
         finally { setSubmitting(false); }
       }
@@ -120,17 +140,38 @@ export default function AccountPage({ mode, localDemo, onSignIn, signInAudience 
     }
 
     if (mode === 'forgot-password') {
-      setFeedback({ kind: 'success', text: localDemo
-        ? 'This is a demo. No reset email was sent.'
-        : 'Password recovery is not connected here. No email was sent.' });
+      if (localDemo) { setFeedback({ kind: 'success', text: 'This is a demo. No reset email was sent.' }); return; }
+      if (!onRequestPasswordReset) { setFeedback({ kind: 'error', text: 'Password recovery is not configured for this site.' }); return; }
+      setSubmitting(true);
+      try { await onRequestPasswordReset(email.trim()); setFeedback({ kind: 'success', text: 'If an account exists for that email, a password reset link has been sent. Check your inbox.' }); }
+      catch (cause) { setFeedback({ kind: 'error', text: cause instanceof Error ? cause.message : 'Could not send the reset email. Try again.' }); }
+      finally { setSubmitting(false); }
       return;
     }
 
-    setPassword('');
-    setConfirmation('');
-    setFeedback({ kind: 'success', text: localDemo
-      ? 'Demo only: your password was not changed.'
-      : 'Password reset is not connected here. Your password was not changed.' });
+    if (localDemo) { setPassword(''); setConfirmation(''); setFeedback({ kind: 'success', text: 'Demo only: your password was not changed.' }); return; }
+    if (recoveryStatus !== 'ready') { setFeedback({ kind: 'error', text: 'Open the password reset link from your email first. The link may have expired.' }); return; }
+    if (!onResetPassword) { setFeedback({ kind: 'error', text: 'Password reset is not configured for this site.' }); return; }
+    setSubmitting(true);
+    try { await onResetPassword(password); setPassword(''); setConfirmation(''); setPasswordUpdated(true); setFeedback({ kind: 'success', text: 'Your password has been changed. You can now sign in with the new password.' }); }
+    catch (cause) { setFeedback({ kind: 'error', text: cause instanceof Error ? cause.message : 'Could not update your password. Open a fresh reset link and try again.' }); }
+    finally { setSubmitting(false); }
+  }
+
+  async function continueWithGoogle() {
+    if (!onGoogleSignIn) { setFeedback({ kind: 'error', text: 'Google sign-in is not configured for this site.' }); return; }
+    setSubmitting(true);
+    setFeedback(null);
+    try { await onGoogleSignIn(signInAudience); }
+    catch (cause) { setFeedback({ kind: 'error', text: cause instanceof Error ? cause.message : 'Could not start Google sign-in. Try again.' }); setSubmitting(false); }
+  }
+
+  async function resendOtp() {
+    if (!onResendStudentSignupCode) { setFeedback({ kind: 'error', text: 'Resending the verification code is not available here.' }); return; }
+    setSubmitting(true);
+    try { await onResendStudentSignupCode(email.trim()); setFeedback({ kind: 'success', text: 'A new verification code has been sent. Check your inbox.' }); }
+    catch (cause) { setFeedback({ kind: 'error', text: cause instanceof Error ? cause.message : 'Could not resend the code. Try again.' }); }
+    finally { setSubmitting(false); }
   }
 
   const passwordType = showPassword ? 'text' : 'password';
@@ -149,43 +190,48 @@ export default function AccountPage({ mode, localDemo, onSignIn, signInAudience 
         <p className="account-intro">{mode === 'sign-in'
           ? 'Sign in to continue to your library workspace.'
           : mode === 'create-account'
-            ? 'Enter your student details and create a password. LibTrack creates your account and student profile together, then opens your dashboard.'
+            ? awaitingOtp ? `Enter the 6-digit code sent to ${email} to verify your email and finish creating your student profile.` : 'Enter your student details and create a password. Verify your email to finish creating your account and student profile.'
             : mode === 'forgot-password'
-              ? 'Enter your email to preview the password recovery step.'
-              : 'Choose a new password to preview the reset step.'}</p>
+              ? 'Enter the email address for your account. We’ll send a secure password reset link if it exists.'
+              : 'Choose a new password for your LibTrack account.'}</p>
 
         {localDemo && <div className="account-demo-note" role="note"><span className="demo-note-dot" /><span><strong>Local demo</strong> · Your details are not saved and no account is created.</span></div>}
-        {!localDemo && mode === 'create-account' && <div className="account-demo-note" role="note"><span className="demo-note-dot" /><span><strong>One signup, one step</strong> · Your student profile is saved to the library members list automatically.</span></div>}
-        {!localDemo && (mode === 'forgot-password' || mode === 'reset-password') && <div className="account-demo-note" role="note"><span className="demo-note-dot" /><span><strong>Preview only</strong> · This account action is not connected.</span></div>}
+        {!localDemo && mode === 'create-account' && !awaitingOtp && <div className="account-demo-note" role="note"><span className="demo-note-dot" /><span><strong>Email verification</strong> · Your student profile is saved after the code is confirmed.</span></div>}
+        {!localDemo && mode === 'reset-password' && recoveryStatus === 'checking' && <div className="account-demo-note" role="status"><span className="demo-note-dot" /><span>Checking your reset link…</span></div>}
+        {!localDemo && mode === 'reset-password' && recoveryStatus === 'invalid' && <p className="account-feedback error" role="alert">This reset link is missing, expired, or already used. Request a fresh one from Forgot password.</p>}
         {authError && <div className="account-feedback error" role="alert"><span>{authError}</span>{sessionPresent && <div className="account-auth-actions">{/(not linked|profile not found|profile yet)/i.test(authError) && <Link to="/create-account">Complete student signup</Link>}<button type="button" onClick={() => void onRetry?.()}>Check again</button><button type="button" onClick={() => void onSignOut?.()}>Sign out and use another account</button></div>}</div>}
 
-        <form className="account-form" aria-label={title} onSubmit={submit} noValidate>
-          {mode === 'create-account' && <Field id="account-index-number" label="Student index number" error={errors.indexNumber}>
+        {!(mode === 'reset-password' && recoveryStatus !== 'ready' && !localDemo) && !passwordUpdated && <form className="account-form" aria-label={title} onSubmit={submit} noValidate>
+          {mode === 'create-account' && !awaitingOtp && <Field id="account-index-number" label="Student index number" error={errors.indexNumber}>
             <input id="account-index-number" name="indexNumber" autoComplete="off" value={indexNumber} onChange={event => setIndexNumber(event.target.value)} placeholder="Enter your student index number" aria-invalid={Boolean(errors.indexNumber)} aria-describedby={errors.indexNumber ? 'account-index-number-error' : undefined} required />
           </Field>}
 
-          {mode === 'create-account' && <Field id="account-first-name" label="First name" error={errors.firstName}>
+          {mode === 'create-account' && !awaitingOtp && <Field id="account-first-name" label="First name" error={errors.firstName}>
             <input id="account-first-name" name="firstName" autoComplete="given-name" value={firstName} onChange={event => setFirstName(event.target.value)} required />
           </Field>}
 
-          {mode === 'create-account' && <Field id="account-last-name" label="Last name" error={errors.lastName}>
+          {mode === 'create-account' && !awaitingOtp && <Field id="account-last-name" label="Last name" error={errors.lastName}>
             <input id="account-last-name" name="lastName" autoComplete="family-name" value={lastName} onChange={event => setLastName(event.target.value)} required />
           </Field>}
 
-          {mode === 'create-account' && <Field id="account-programme" label="Programme / department" error={errors.programme}>
+          {mode === 'create-account' && !awaitingOtp && <Field id="account-programme" label="Programme / department" error={errors.programme}>
             <input id="account-programme" name="programme" value={programme} onChange={event => setProgramme(event.target.value)} required />
           </Field>}
 
-          {mode === 'create-account' && <Field id="account-level" label="Level / year" error={errors.level}>
+          {mode === 'create-account' && !awaitingOtp && <Field id="account-level" label="Level / year" error={errors.level}>
             <input id="account-level" name="level" value={level} onChange={event => setLevel(event.target.value)} required />
           </Field>}
 
-          {mode === 'create-account' && <Field id="account-phone" label="Telephone number (optional)" error={errors.phone}>
+          {mode === 'create-account' && !awaitingOtp && <Field id="account-phone" label="Telephone number (optional)" error={errors.phone}>
             <input id="account-phone" name="phone" type="tel" autoComplete="tel" maxLength={40} value={phone} onChange={event => setPhone(event.target.value)} placeholder="e.g. +233 24 123 4567" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'account-phone-error' : undefined} />
           </Field>}
 
           {asksEmail && <Field id="account-email" label="Email address" error={errors.email}>
             <input id="account-email" name="email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@library.org" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'account-email-error' : undefined} required />
+          </Field>}
+
+          {mode === 'create-account' && awaitingOtp && <Field id="account-otp" label="Email verification code" error={errors.otp}>
+            <input id="account-otp" name="otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={otp} onChange={event => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6-digit code" aria-invalid={Boolean(errors.otp)} aria-describedby={errors.otp ? 'account-otp-error' : undefined} required />
           </Field>}
 
           {asksPassword && <Field id="account-password" label="Password" error={errors.password}>
@@ -201,15 +247,22 @@ export default function AccountPage({ mode, localDemo, onSignIn, signInAudience 
           {mode === 'sign-in' && <Link className="account-forgot-link" to="/forgot-password">Forgot password?</Link>}
           {feedback && <p className={`account-feedback ${feedback.kind}`} role={feedback.kind === 'error' ? 'alert' : 'status'}>{feedback.text}</p>}
 
-          <button className="account-submit" type="submit" disabled={submitting || (mode === 'sign-in' && signInDisabled)}>
-            {submitting ? (mode === 'sign-in' ? 'Signing in…' : 'Please wait…') : mode === 'sign-in' ? 'Continue' : mode === 'create-account' ? 'Create account and open dashboard' : mode === 'forgot-password' ? 'Preview reset step' : 'Preview password reset'}
+          <button className="account-submit" type="submit" disabled={submitting || (mode === 'sign-in' && signInDisabled) || (mode === 'reset-password' && recoveryStatus !== 'ready' && !localDemo)}>
+            {submitting ? (mode === 'sign-in' ? 'Signing in…' : 'Please wait…') : mode === 'sign-in' ? 'Continue' : mode === 'create-account' ? awaitingOtp ? 'Verify email and open dashboard' : 'Create account' : mode === 'forgot-password' ? 'Send reset link' : 'Save new password'}
             {!submitting && <ArrowRight size={17} />}
           </button>
-        </form>
+          {mode === 'create-account' && awaitingOtp && <button className="account-forgot-link account-resend-code" type="button" onClick={() => void resendOtp()} disabled={submitting}>Resend verification code</button>}
+        </form>}
+        {passwordUpdated && feedback && <p className={`account-feedback ${feedback.kind}`} role="status">{feedback.text}</p>}
+
+        {mode === 'sign-in' && !localDemo && onGoogleSignIn && <>
+          <div className="account-or-divider"><span>or</span></div>
+          <button className="account-google-button" type="button" onClick={() => void continueWithGoogle()} disabled={submitting || signInDisabled}><GoogleMark />Continue with Google</button>
+        </>}
 
         {mode === 'sign-in' && signInAudience === 'STUDENT' && <p className="account-switch">New to LibTrack? <Link to="/create-account">Create a student account</Link></p>}
         {mode === 'sign-in' && signInAudience === 'STAFF' && <p className="account-switch">Students can <Link to="/student/sign-in">sign in here</Link>. Staff accounts are created by library management.</p>}
-        {mode === 'create-account' && <p className="account-switch">Already have an account? <Link to="/student/sign-in">Student sign in</Link></p>}
+        {mode === 'create-account' && <p className="account-switch">Already have an account? <Link to="/student/sign-in">Student sign in</Link>{awaitingOtp && <> · <button className="account-inline-button" type="button" onClick={() => { setAwaitingOtp(false); setOtp(''); setFeedback(null); }}>Edit details</button></>}</p>}
         {mode === 'forgot-password' && <p className="account-switch"><Link to="/sign-in">Back to sign in</Link></p>}
         {mode === 'reset-password' && <p className="account-switch"><Link to="/sign-in">Back to sign in</Link><span> · </span><Link to="/forgot-password">Forgot password?</Link></p>}
       </section>
@@ -220,4 +273,13 @@ export default function AccountPage({ mode, localDemo, onSignIn, signInAudience 
 
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
   return <div className="account-field"><label htmlFor={id}>{label}</label>{children}{error && <span className="account-field-error" id={`${id}-error`}>{error}</span>}</div>;
+}
+
+function GoogleMark() {
+  return <svg aria-hidden="true" className="account-google-mark" viewBox="0 0 48 48">
+    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" transform="translate(0 4)" />
+    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.42 37.98 46.98 31.8 46.98 24.55Z" />
+    <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.91 23.91 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z" transform="translate(0 0)" />
+    <path fill="#34A853" d="M24 48c6.48 0 11.94-2.13 15.92-5.8l-7.73-6c-2.13 1.43-4.86 2.27-8.19 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" />
+  </svg>;
 }

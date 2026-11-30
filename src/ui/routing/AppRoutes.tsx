@@ -1,9 +1,10 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { ArrowRight, LoaderCircle } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import { AuthProvider, useAuth } from '../auth/AuthProvider';
 import { StudentSignupProvider, useStudentSignup } from '../auth/StudentSignupProvider';
+import { supabase } from '../auth/supabase';
 import AccountPage from '../pages/AccountPage';
 import HomePage from '../pages/HomePage';
 import { Workspace, WorkspaceLoading } from '../workspace/Workspace';
@@ -25,17 +26,78 @@ function SignInChoiceRoute() {
 }
 
 function SignInRoute({ audience }: { audience: 'STUDENT' | 'STAFF' }) {
-  const { loading, error, configurationError, signIn } = useAuth();
+  const { loading, error, configurationError, signIn, signInWithGoogle } = useAuth();
   if (loading) return <main className="auth-shell"><div className="auth-card auth-loading"><LoaderCircle className="spin" /><span>Checking your LibTrack session…</span></div></main>;
   const authError = configurationError
     ? 'Sign-in is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY for this environment.'
     : error;
-  return <AccountPage mode="sign-in" localDemo={false} signInAudience={audience} onSignIn={signIn} authError={authError} signInDisabled={configurationError} />;
+  return <AccountPage mode="sign-in" localDemo={false} signInAudience={audience} onSignIn={signIn} onGoogleSignIn={signInWithGoogle} authError={authError} signInDisabled={configurationError} />;
 }
 
 function StudentRegistrationRoute() {
-  const { createStudentAccount } = useStudentSignup();
-  return <AccountPage mode="create-account" localDemo={false} onCreateStudent={createStudentAccount} />;
+  const { createStudentAccount, verifyStudentAccount, resendStudentSignupCode } = useStudentSignup();
+  return <AccountPage mode="create-account" localDemo={false} onCreateStudent={createStudentAccount} onVerifyStudentSignup={verifyStudentAccount} onResendStudentSignupCode={resendStudentSignupCode} />;
+}
+
+function PasswordRecoveryRoute({ mode }: { mode: 'forgot-password' | 'reset-password' }) {
+  const [recoveryStatus, setRecoveryStatus] = useState<'checking' | 'ready' | 'invalid'>('checking');
+
+  useEffect(() => {
+    if (!supabase) { setRecoveryStatus('invalid'); return; }
+    let active = true;
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const queryParams = new URLSearchParams(window.location.search);
+    const urlMarksRecovery = hashParams.get('type') === 'recovery' || queryParams.get('type') === 'recovery' || (window.location.pathname === '/reset-password' && queryParams.has('code'));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active || mode !== 'reset-password') return;
+      if (event === 'PASSWORD_RECOVERY' && session) setRecoveryStatus('ready');
+    });
+    if (mode === 'forgot-password') setRecoveryStatus('ready');
+    else if (urlMarksRecovery) setRecoveryStatus('ready');
+    else {
+      void supabase.auth.getSession().then(({ data, error }) => {
+        if (!active) return;
+        setRecoveryStatus(!error && data.session && urlMarksRecovery ? 'ready' : 'invalid');
+      });
+    }
+    return () => { active = false; subscription.unsubscribe(); };
+  }, [mode]);
+
+  async function requestPasswordReset(email: string) {
+    if (!supabase) throw new Error('Password recovery is not configured for this site.');
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
+    if (error) throw new Error(error.message);
+  }
+
+  async function updatePassword(password: string) {
+    if (!supabase) throw new Error('Password reset is not configured for this site.');
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw new Error(error.message);
+    await supabase.auth.signOut({ scope: 'local' });
+    setRecoveryStatus('invalid');
+  }
+
+  return <AccountPage mode={mode} localDemo={false} recoveryStatus={recoveryStatus} onRequestPasswordReset={requestPasswordReset} onResetPassword={updatePassword} />;
+}
+
+function GoogleCallbackRoute() {
+  const { loading, session, staff, student, error, signOut } = useAuth();
+  const params = new URLSearchParams(window.location.search);
+  const audience = params.get('audience') === 'staff' ? 'STAFF' : 'STUDENT';
+  if (loading) return <main className="auth-shell"><div className="auth-card auth-loading"><LoaderCircle className="spin" /><span>Finishing Google sign-in…</span></div></main>;
+  if (session && audience === 'STUDENT' && student) return <Navigate to="/student" replace />;
+  if (session && audience === 'STAFF' && staff) return <Navigate to="/dashboard" replace />;
+  if (session && audience === 'STUDENT' && staff) return <Navigate to="/dashboard" replace />;
+  if (session && audience === 'STAFF' && student) return <Navigate to="/student" replace />;
+  return <main className="auth-shell"><section className="auth-card">
+    <div className="auth-brand"><BrandLogo className="brand-logo-auth-card" /></div>
+    <p className="auth-kicker">GOOGLE SIGN IN</p>
+    <h1>LibTrack profile required</h1>
+    <p className="auth-copy" role="alert">{error ?? (!session ? 'Google sign-in did not return a session. Try again.' : 'This Google account does not have an active LibTrack profile yet. Student accounts must be created from student signup; staff accounts are added by library management.')}</p>
+    {!session && <Link className="auth-primary" to={audience === 'STAFF' ? '/staff/sign-in' : '/student/sign-in'}>Try sign in again <ArrowRight size={17} /></Link>}
+    {session && <div className="account-auth-actions"><Link to="/create-account">Create a student profile</Link><button type="button" onClick={() => void signOut()}>Sign out</button></div>}
+    <p className="account-switch"><Link to="/">Back to home</Link></p>
+  </section></main>;
 }
 
 function DashboardRoute() {
@@ -97,8 +159,9 @@ export default function AppRoutes() {
     <Route path="/create-account" element={localDemoMode
       ? <AccountPage mode="create-account" localDemo />
       : <StudentSignupProvider><StudentRegistrationRoute /></StudentSignupProvider>} />
-    <Route path="/forgot-password" element={<AccountPage mode="forgot-password" localDemo={localDemoMode} />} />
-    <Route path="/reset-password" element={<AccountPage mode="reset-password" localDemo={localDemoMode} />} />
+    <Route path="/forgot-password" element={localDemoMode ? <AccountPage mode="forgot-password" localDemo /> : <PasswordRecoveryRoute mode="forgot-password" />} />
+    <Route path="/reset-password" element={localDemoMode ? <AccountPage mode="reset-password" localDemo /> : <PasswordRecoveryRoute mode="reset-password" />} />
+    <Route path="/auth/callback" element={<WithAuth><GoogleCallbackRoute /></WithAuth>} />
     <Route path="/dashboard" element={<WithAuth><DashboardRoute /></WithAuth>} />
     <Route path="/student" element={<WithAuth><StudentRoute /></WithAuth>} />
     <Route path="/kiosk" element={<WithAuth><KioskRoute /></WithAuth>} />

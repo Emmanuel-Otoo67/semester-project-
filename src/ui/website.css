@@ -289,6 +289,18 @@
 .account-switch { margin: 22px 0 0; color: #66645d; text-align: center; font-size: 11px; line-height: 1.6; }
 .account-switch a { color: #785707 !important; text-decoration: none; font-weight: 750; }
 .account-switch a:hover { text-decoration: underline; }
+.account-or-divider { display: flex; align-items: center; gap: 12px; margin: 15px 0 10px; color: #858078; font-size: 10px; }
+.account-or-divider::before, .account-or-divider::after { content: ""; height: 1px; flex: 1; background: rgb(40 37 30 / 12%); }
+.account-google-button { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: center; gap: 10px; border: 1px solid rgb(40 37 30 / 15%); border-radius: 11px; background: rgb(255 255 255 / 74%); color: #24221e; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 5px 18px rgb(25 23 18 / 5%); transition: background 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
+.account-google-button:hover:not(:disabled) { background: #fff; border-color: rgb(40 37 30 / 24%); box-shadow: 0 8px 22px rgb(25 23 18 / 9%); transform: translateY(-1px); }
+.account-google-button:active:not(:disabled) { transform: scale(.99); }
+.account-google-button:disabled { opacity: .58; cursor: not-allowed; }
+.account-google-mark { width: 18px; height: 18px; flex: 0 0 auto; }
+.account-resend-code { justify-self: center; margin: 0; border: 0; background: transparent; font: inherit; font-size: 11px; cursor: pointer; }
+.account-resend-code:disabled { opacity: .55; cursor: wait; }
+.account-inline-button { padding: 0; border: 0; background: transparent; color: #785707; font: inherit; font-weight: 750; cursor: pointer; }
+.account-inline-button:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .account-google-button { transition: none; } }
 .account-legal { position: relative; z-index: 1; width: min(100%, 530px); margin: 17px auto 0; color: #73716a; text-align: center; font-size: 10px; line-height: 1.5; }
 
 @media (max-width: 760px) {

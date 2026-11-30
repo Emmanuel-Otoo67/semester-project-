@@ -15,6 +15,7 @@ type AuthState = {
   configurationError: boolean;
   localDevelopment: boolean;
   signIn: (email: string, password: string, audience: 'STUDENT' | 'STAFF') => Promise<void>;
+  signInWithGoogle: (audience: 'STUDENT' | 'STAFF') => Promise<void>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
 };
@@ -123,6 +124,16 @@ export function AuthProvider({ children, restoreSessionOnMount = true }: { child
     }
   }, [resolveStaff]);
 
+  const signInWithGoogle = useCallback(async (audience: 'STUDENT' | 'STAFF') => {
+    if (localDevelopmentMode) throw new Error('Google sign-in is disabled in local development mode.');
+    if (!supabase) throw new Error('Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to enable sign-in.');
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/auth/callback?audience=${audience.toLowerCase()}` },
+    });
+    if (oauthError) throw new Error(oauthError.message);
+  }, []);
+
   const signOut = useCallback(async () => {
     if (!localDevelopmentMode && supabase) await supabase.auth.signOut();
     setSession(null); setStaff(null); setStudent(null); setError(null);
@@ -130,8 +141,8 @@ export function AuthProvider({ children, restoreSessionOnMount = true }: { child
 
   const value = useMemo(() => ({ loading, session, staff, student, error,
     configurationError: !localDevelopmentMode && !supabaseConfigured,
-    localDevelopment: localDevelopmentMode, signIn, signOut, refresh }),
-    [loading, session, staff, student, error, signIn, signOut, refresh]);
+    localDevelopment: localDevelopmentMode, signIn, signInWithGoogle, signOut, refresh }),
+    [loading, session, staff, student, error, signIn, signInWithGoogle, signOut, refresh]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
