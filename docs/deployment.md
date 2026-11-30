@@ -10,6 +10,10 @@ Create a Render Blueprint from this repository and select `render.yaml`. The Blu
 - `SUPABASE_APP_DB_USER` and `SUPABASE_APP_DB_PASSWORD`: least-privilege runtime role credentials.
 - `SUPABASE_AUTH_ISSUER_URI`: `https://<project-ref>.supabase.co/auth/v1`.
 - `LIBTRACK_CORS_ORIGINS`: the exact Vercel production origin, including `https://` and no trailing slash.
+- `RESEND_API_KEY`: the server-side Resend API key used by the public support form.
+- `RESEND_FROM_EMAIL`: a sender address or sender label using a domain verified in Resend.
+
+The `/support` page sends visitor messages to `otooprof@gmail.com`; the visitor's email is used as the reply-to address. Add both Resend values to the Render `libtrack-api` environment settings. Keep them off Vercel and out of all `VITE_*` variables. No database migration is needed for support email.
 
 Do not enable Flyway on the API service. Confirm that the hosted database already has the reviewed LibTrack migrations before exposing the API. Apply any pending migrations separately with the migration account and a reviewed migration process; never put migration credentials in the app runtime or browser.
 

@@ -48,6 +48,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/api/v1/health").permitAll()
+                        .requestMatchers("/api/v1/public/support").permitAll()
                         .requestMatchers("/api/v1/student-registration", "/api/v1/student-registration/**").authenticated()
                         .requestMatchers("/api/v1/session").access(sessionAuthorizationManager(staffIdentityService, studentIdentityService))
                         .requestMatchers("/api/v1/student/**").access(studentAuthorizationManager(studentIdentityService))

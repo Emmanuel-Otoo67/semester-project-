@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { SiteFooter, SiteHeader } from '../components/SiteChrome';
 import { BrandLogo } from '../components/BrandLogo';
 import {
   ArrowDown,
@@ -9,16 +10,8 @@ import {
   Bookmark,
   Check,
   ChevronDown,
-  CircleHelp,
-  Home,
-  Info,
-  LogIn,
-  Mail,
-  Menu,
-  BookOpen as BooksIcon,
   RefreshCw,
   UsersRound,
-  X,
 } from 'lucide-react';
 
 const featureAreas = [
@@ -28,16 +21,7 @@ const featureAreas = [
   { title: 'Loans and returns', detail: 'Staff check out a copy to a student, renew a loan, and record its return and due date.', icon: RefreshCw },
 ];
 
-const navigation = [
-  ['Home', '#home', Home],
-  ['Features', '#features', BooksIcon],
-  ['About', '#about', Info],
-  ['FAQ', '#faq', CircleHelp],
-  ['Contact', '#contact', Mail],
-] as const;
-
 export default function HomePage() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [featureCount, setFeatureCount] = useState(0);
   const countRef = useRef<HTMLSpanElement>(null);
   const parallaxRef = useRef<HTMLDivElement>(null);
@@ -103,23 +87,8 @@ export default function HomePage() {
     return () => window.removeEventListener('scroll', updateParallax);
   }, []);
 
-  function closeMenu() {
-    setMenuOpen(false);
-  }
-
   return <div className="site-shell">
-    <header className="site-header">
-      <Link className="site-brand" to="/" aria-label="LibTrack home" onClick={closeMenu}>
-        <BrandLogo className="brand-logo-site" />
-      </Link>
-      <button className="site-menu-toggle" type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="site-navigation" onClick={() => setMenuOpen(value => !value)}>
-        {menuOpen ? <X size={21} /> : <Menu size={21} />}
-      </button>
-      <nav id="site-navigation" className={`site-navigation${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation" onKeyDown={event => { if (event.key === 'Escape') closeMenu(); }}>
-        {navigation.map(([label, href, Icon]) => <a key={label} className="site-nav-link" href={href} onClick={closeMenu}><Icon size={14} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span></a>)}
-        <Link className="site-sign-in" to="/sign-in" onClick={closeMenu}><LogIn size={14} aria-hidden="true" /><span>Sign in</span></Link>
-      </nav>
-    </header>
+    <SiteHeader />
     <section className="site-hero" id="home">
       <div className="hero-glow hero-glow-one" aria-hidden="true" />
       <div className="hero-glow hero-glow-two" aria-hidden="true" />
@@ -192,8 +161,10 @@ export default function HomePage() {
           <h2>One library. Shared, up-to-date records.</h2>
         </div>
         <div className="about-copy" data-reveal>
-          <p>LibTrack gives students a place to find books, check their loans, and view library visits. Staff manage student records, the catalogue, entrance attendance, loans, returns, holds, and reports from the staff workspace.</p>
+          <p>Library attendance and book circulation are often recorded across handwritten lists, sign-out sheets, and separate notes. These records take time to search and can be difficult to keep current. LibTrack brings student accounts, the catalogue, library visits, loans, and returns into one shared system.</p>
+          <p>Students create their own accounts and can review their library activity. Library staff maintain student and book records, process loans and returns, and manage attendance. At the entrance, students use the posted QR code to check in and check out; staff can record a visit manually when a student cannot scan.</p>
           <div className="about-roles" aria-label="LibTrack interfaces"><span>Student portal</span><span>Staff workspace</span><span>Entrance kiosk</span></div>
+          <p className="founder-credit">Built for the library community by <strong>Emmanuel Otoo</strong>.</p>
           <a href="#features" className="text-link">Explore the workspace <ArrowRight size={16} /></a>
         </div>
       </section>
@@ -216,14 +187,7 @@ export default function HomePage() {
       </section>
     </main>
 
-    <footer id="contact" className="site-footer">
-      <div className="footer-main">
-        <div className="footer-brand-block"><Link className="site-brand footer-brand" to="/" aria-label="LibTrack home"><BrandLogo className="brand-logo-footer" /></Link><p>A considered workspace for library operations.</p></div>
-        <div className="footer-links"><span>Explore</span><a href="#features">Features</a><a href="#about">About</a><a href="#faq">FAQ</a></div>
-        <div className="footer-links"><span>Account</span><Link to="/sign-in">Sign in</Link><Link to="/create-account">Create account</Link></div>
-      </div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} LibTrack</span><span>Library workspace</span></div>
-    </footer>
+    <SiteFooter />
   </div>;
 }
 

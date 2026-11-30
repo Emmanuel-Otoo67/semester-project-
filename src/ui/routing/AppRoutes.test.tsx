@@ -52,7 +52,15 @@ describe('LibTrack route shell', () => {
   it('renders the public homepage without waiting for an API session', async () => {
     await renderAt('/', true);
 
-    expect(screen.getByRole('heading', { name: 'Welcome to LibTrack' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /From the library door to the loan desk/i })).toBeTruthy();
+    expect(requests).toEqual([]);
+  });
+
+  it('renders the public support page without restoring an authenticated session', async () => {
+    await renderAt('/support', false);
+
+    expect(screen.getByRole('heading', { name: /How can we help/i })).toBeTruthy();
+    expect(screen.getByLabelText('Your name')).toBeTruthy();
     expect(requests).toEqual([]);
   });
 
@@ -63,16 +71,18 @@ describe('LibTrack route shell', () => {
     expect(requests.some(url => url.endsWith('/api/v1/session'))).toBe(true);
   });
 
-  it('sends a non-local visitor without a session to sign in', async () => {
+  it('sends a non-local visitor without a session to the portal chooser', async () => {
     await renderAt('/dashboard', false);
 
-    expect(await screen.findByRole('heading', { name: 'Sign in to your library' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Choose your portal' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Student sign in/i })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Staff sign in/i })).toBeTruthy();
   });
 
-  it('shows the local demo sign-in screen without preloading the dashboard session', async () => {
+  it('shows the local demo sign-in screen without preloading a dashboard session', async () => {
     await renderAt('/sign-in', true);
 
-    expect(await screen.findByRole('heading', { name: 'Sign in to your library' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Student sign in' })).toBeTruthy();
     expect(screen.getByText(/local demo/i)).toBeTruthy();
     expect(requests.some(url => url.endsWith('/api/v1/session'))).toBe(false);
   });
@@ -86,6 +96,6 @@ describe('LibTrack route shell', () => {
   it('returns unknown paths to the homepage', async () => {
     await renderAt('/not-a-page', false);
 
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Welcome to LibTrack' })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('heading', { name: /From the library door to the loan desk/i })).toBeTruthy());
   });
 });

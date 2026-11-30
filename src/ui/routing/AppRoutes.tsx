@@ -7,6 +7,7 @@ import { StudentSignupProvider, useStudentSignup } from '../auth/StudentSignupPr
 import { supabase } from '../auth/supabase';
 import AccountPage from '../pages/AccountPage';
 import HomePage from '../pages/HomePage';
+import SupportPage from '../pages/SupportPage';
 import { Workspace, WorkspaceLoading } from '../workspace/Workspace';
 const StudentPortal = lazy(() => import('../portal/StudentPortal').then(module => ({ default: module.StudentPortal })));
 const KioskPage = lazy(() => import('../portal/KioskPage').then(module => ({ default: module.KioskPage })));
@@ -148,6 +149,7 @@ function WithAuth({ children, restoreSessionOnMount = true }: { children: ReactN
 export default function AppRoutes() {
   return <Routes>
     <Route path="/" element={<HomePage />} />
+    <Route path="/support" element={<SupportPage />} />
     <Route path="/sign-in" element={localDemoMode ? <AccountPage mode="sign-in" localDemo /> : <SignInChoiceRoute />} />
     <Route path="/student/sign-in" element={localDemoMode
       ? <Navigate to="/sign-in" replace />
