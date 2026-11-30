@@ -58,8 +58,8 @@ export default function AccountPage({ mode, localDemo, onSignIn, signInAudience 
 
   function validate() {
     const next: Record<string, string> = {};
-    if (mode === 'create-account' && awaitingOtp && !/^\d{6}$/.test(otp.trim())) next.otp = 'Enter the 6-digit code from your email.';
-    if (mode === 'reset-password' && !localDemo && !/^\d{6}$/.test(otp.trim())) next.otp = 'Enter the 6-digit recovery code from your email.';
+    if (mode === 'create-account' && awaitingOtp && !/^\d{8}$/.test(otp.trim())) next.otp = 'Enter the 8-digit code from your email.';
+    if (mode === 'reset-password' && !localDemo && !/^\d{8}$/.test(otp.trim())) next.otp = 'Enter the 8-digit recovery code from your email.';
     if (mode === 'create-account' && !awaitingOtp && !indexNumber.trim()) next.indexNumber = 'Enter your student index number.';
     if (mode === 'create-account' && !awaitingOtp && !firstName.trim()) next.firstName = 'Enter your first name.';
     if (mode === 'create-account' && !awaitingOtp && !lastName.trim()) next.lastName = 'Enter your last name.';
@@ -132,7 +132,7 @@ export default function AccountPage({ mode, localDemo, onSignIn, signInAudience 
           const result = await onCreateStudent({ indexNumber: indexNumber.trim(), firstName: firstName.trim(), lastName: lastName.trim(), programme: programme.trim(), level: level.trim(), ...(phone.trim() ? { phone: phone.trim() } : {}) }, email.trim(), password);
           setPassword(''); setConfirmation('');
           if (result === 'ready') navigate('/student');
-          else { setAwaitingOtp(true); setFeedback({ kind: 'success', text: 'We sent a 6-digit verification code to your email. Enter it below to finish creating your account.' }); }
+          else { setAwaitingOtp(true); setFeedback({ kind: 'success', text: 'We sent an 8-digit verification code to your email. Enter it below to finish creating your account.' }); }
         } catch (cause) { setFeedback({ kind: 'error', text: cause instanceof Error ? cause.message : 'Could not create your student account. Check your details and try again.' }); }
         finally { setSubmitting(false); }
       }
@@ -206,10 +206,10 @@ export default function AccountPage({ mode, localDemo, onSignIn, signInAudience 
         <p className="account-intro">{mode === 'sign-in'
           ? 'Sign in to continue to your library workspace.'
           : mode === 'create-account'
-            ? awaitingOtp ? `Enter the 6-digit code sent to ${email} to verify your email and finish creating your student profile.` : 'Enter your student details and create a password. Verify your email to finish creating your account and student profile.'
+            ? awaitingOtp ? `Enter the 8-digit code sent to ${email} to verify your email and finish creating your student profile.` : 'Enter your student details and create a password. Verify your email to finish creating your account and student profile.'
             : mode === 'forgot-password'
-              ? 'Enter the email address for your account. If it exists, we’ll send a 6-digit recovery code.'
-              : 'Enter the 6-digit code from your email, then choose a new password.'}</p>
+              ? 'Enter the email address for your account. If it exists, we’ll send an 8-digit recovery code.'
+              : 'Enter the 8-digit code from your email, then choose a new password.'}</p>
 
         {localDemo && <div className="account-demo-note" role="note"><span className="demo-note-dot" /><span><strong>Local demo</strong> · Your details are not saved and no account is created.</span></div>}
         {!localDemo && mode === 'create-account' && !awaitingOtp && <div className="account-demo-note" role="note"><span className="demo-note-dot" /><span><strong>Email verification</strong> · Your student profile is saved after the code is confirmed.</span></div>}
@@ -245,11 +245,11 @@ export default function AccountPage({ mode, localDemo, onSignIn, signInAudience 
           </Field>}
 
           {mode === 'create-account' && awaitingOtp && <Field id="account-otp" label="Email verification code" error={errors.otp}>
-            <input id="account-otp" name="otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={otp} onChange={event => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6-digit code" aria-invalid={Boolean(errors.otp)} aria-describedby={errors.otp ? 'account-otp-error' : undefined} required />
+            <input id="account-otp" name="otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={8} pattern="[0-9]{8}" value={otp} onChange={event => setOtp(event.target.value.replace(/\D/g, '').slice(0, 8))} placeholder="8-digit code" aria-invalid={Boolean(errors.otp)} aria-describedby={errors.otp ? 'account-otp-error' : undefined} required />
           </Field>}
 
           {mode === 'reset-password' && !localDemo && <Field id="account-otp" label="Recovery code" error={errors.otp}>
-            <input id="account-otp" name="otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={otp} onChange={event => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6-digit code" aria-invalid={Boolean(errors.otp)} aria-describedby={errors.otp ? 'account-otp-error' : undefined} required />
+            <input id="account-otp" name="otp" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={8} pattern="[0-9]{8}" value={otp} onChange={event => setOtp(event.target.value.replace(/\D/g, '').slice(0, 8))} placeholder="8-digit code" aria-invalid={Boolean(errors.otp)} aria-describedby={errors.otp ? 'account-otp-error' : undefined} required />
           </Field>}
 
           {asksPassword && <Field id="account-password" label="Password" error={errors.password}>
