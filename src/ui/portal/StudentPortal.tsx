@@ -4,6 +4,7 @@ import { apiFetch } from '../api/http';
 import type { StudentSession } from '../auth/AuthProvider';
 import { BrandLogo } from '../components/BrandLogo';
 import brandMark from '../assets/libtrack-mark.jpg';
+import { ThemeToggleButton } from '../theme/ThemeProvider';
 
 type Page<T> = { items: T[]; total: number };
 type Book = { id: string; title: string; isbn: string | null; authors: string; categories: string; copies: number; availableCopies: number; description: string | null };
@@ -71,7 +72,7 @@ export function StudentPortal({ student, token, signOut }: { student: StudentSes
       <div className="student-account"><div className="student-avatar"><UserRound size={18}/></div><div><strong>{student.displayName}</strong><small>{student.libraryNumber}</small></div><button aria-label="Sign out" title="Sign out" onClick={() => void signOut()}><LogOut size={16}/></button></div>
     </aside>
     <main className="student-main" data-view={view}>
-      <header className="student-header"><div><span>STUDENT PORTAL</span><h1>{titles[view]}</h1><p className="student-header-description">{descriptions[view]}</p></div><div className="student-header-actions"><div className="student-header-id"><small>STUDENT INDEX</small><strong>{student.libraryNumber}</strong></div><button className="student-signout" type="button" onClick={() => void signOut()}><LogOut size={16} aria-hidden="true"/><span>Sign out</span></button></div></header>
+      <header className="student-header"><div><span>STUDENT PORTAL</span><h1>{titles[view]}</h1><p className="student-header-description">{descriptions[view]}</p></div><div className="student-header-actions"><div className="student-header-id"><small>STUDENT INDEX</small><strong>{student.libraryNumber}</strong></div><ThemeToggleButton/><button className="student-signout" type="button" onClick={() => void signOut()}><LogOut size={16} aria-hidden="true"/><span>Sign out</span></button></div></header>
       {error && <div className="student-error" role="alert">{error}</div>}
       {loading ? <section className="student-skeleton" aria-label="Loading library account"><i/><i/><i/><div/></section> : view === 'overview' ? <>
         <section className="student-welcome"><div><span>YOUR LIBRARY, IN ONE PLACE</span><h2>Welcome, {firstName}</h2><p>{student.programme && student.level ? `${student.programme} · ${student.level}` : 'Keep up with your books and library visits.'}</p></div><div className="student-welcome-icon"><GraduationCap size={42}/></div></section>

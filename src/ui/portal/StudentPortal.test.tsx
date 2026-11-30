@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { StudentPortal } from './StudentPortal';
+import { ThemeProvider } from '../theme/ThemeProvider';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
@@ -14,9 +15,9 @@ describe('student portal', () => {
       return Response.json({});
     }));
 
-    render(<StudentPortal student={{ authenticated: true, studentId: 'student-1', libraryNumber: 'S-101',
+    render(<ThemeProvider><StudentPortal student={{ authenticated: true, studentId: 'student-1', libraryNumber: 'S-101',
       displayName: 'Ama Mensah', programme: 'Computer Science', level: 'Level 300', role: 'STUDENT' }}
-      token="jwt" signOut={vi.fn(async () => undefined)} />);
+      token="jwt" signOut={vi.fn(async () => undefined)} /></ThemeProvider>);
 
     expect(await screen.findByRole('heading', { name: 'Welcome, Ama' })).toBeTruthy();
     expect(screen.getAllByText('S-101').length).toBeGreaterThan(0);

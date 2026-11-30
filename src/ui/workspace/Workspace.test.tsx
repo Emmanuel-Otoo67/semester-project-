@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Workspace } from './Workspace';
 import { MemoryRouter } from 'react-router-dom';
+import { ThemeProvider } from '../theme/ThemeProvider';
 
-function renderWorkspace() { return render(<MemoryRouter><Workspace staff={{ displayName: 'Library Staff', role: 'ADMIN' }} localDevelopment signOut={vi.fn()} /></MemoryRouter>); }
+function renderWorkspace() { return render(<ThemeProvider><MemoryRouter><Workspace staff={{ displayName: 'Library Staff', role: 'ADMIN' }} localDevelopment signOut={vi.fn()} /></MemoryRouter></ThemeProvider>); }
 
 describe('LibTrack librarian attendance and student setup', () => {
   const fetchMock = vi.fn();
