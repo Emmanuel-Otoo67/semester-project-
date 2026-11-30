@@ -1,0 +1,207 @@
+/* Page-specific layouts for the two LibTrack dashboards. */
+
+/* Staff overview: separate today's service activity from the permanent record totals. */
+.workspace-overview-today {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 27px;
+  padding: clamp(20px, 2.4vw, 31px);
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 25px;
+  background: radial-gradient(ellipse at 93% 0%, rgba(253,191,45,.22), transparent 32%), linear-gradient(120deg,#11110f,#201e18 72%,#11100e);
+  box-shadow: 0 22px 50px rgba(20,18,14,.15), inset 0 1px rgba(255,255,255,.13);
+}
+.workspace-overview-today .workspace-overview-label { position: relative; z-index: 1; margin: 0 0 19px; }
+.workspace-overview-today .workspace-overview-label > div > span { color: rgba(255,219,130,.8); font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.workspace-overview-today .workspace-overview-label h2 { color: #fff; font-size: clamp(22px,2.4vw,29px); }
+.workspace-overview-today .workspace-overview-label > span { color: rgba(255,255,255,.56); }
+.workspace-overview-today .workspace-metrics { position: relative; z-index: 1; grid-template-columns: repeat(4,minmax(0,1fr)); margin: 0; }
+.workspace-overview-today .workspace-stat { min-height: 133px; border-color: rgba(255,255,255,.88); background: linear-gradient(145deg,rgba(255,255,255,.95),rgba(255,255,255,.84)); }
+.workspace-overview-today .workspace-stat:first-child { border-bottom: 3px solid #d59e1b; }
+.workspace-overview-today .workspace-stat:nth-child(2) { border-bottom: 3px solid #81641b; }
+.workspace-overview-today .workspace-stat:nth-child(3) { border-bottom: 3px solid #a44b39; }
+.workspace-overview-today .workspace-stat:nth-child(4) { border-bottom: 3px solid #bd8d21; }
+.workspace-overview-collection { margin: 0 0 26px; }
+.workspace-overview-collection .workspace-overview-label { margin: 0 0 14px; }
+.workspace-overview-collection .workspace-overview-label > div > span { color: #8b6919; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.workspace-overview-collection .workspace-overview-label h2 { font-size: 20px; }
+.workspace-overview-collection .workspace-metrics { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 0; }
+.workspace-overview-collection .workspace-stat { min-height: 105px; grid-template-columns: 1fr auto; align-items: center; gap: 7px; padding: 15px 18px; border-radius: 15px; }
+.workspace-overview-collection .workspace-stat span { align-self: end; }
+.workspace-overview-collection .workspace-stat strong { grid-column: 2; grid-row: 1 / span 2; font-size: 29px; }
+.workspace-overview-collection .workspace-stat i { width: 25px; height: 2px; }
+
+/* Catalogue and student directory: information-dense records with clearer scan paths. */
+.workspace-records-page.workspace-catalog-page .workspace-records-total { min-width: 132px; border-color: rgba(253,191,45,.35); border-radius: 18px; background: linear-gradient(145deg,#1c1a15,#080808); box-shadow: 0 12px 26px rgba(22,20,15,.14), inset 0 1px rgba(255,255,255,.1); }
+.workspace-records-page.workspace-catalog-page .workspace-records-total strong,
+.workspace-records-page.workspace-catalog-page .workspace-records-total span { color: #fff; }
+.workspace-records-page.workspace-catalog-page .workspace-records-total strong { font-family: Manrope,'DM Sans',sans-serif; font-size: 1.65rem; letter-spacing: -.05em; }
+.workspace-records-page.workspace-catalog-page .workspace-records-total span { color: rgba(255,255,255,.63); }
+.workspace-records-page.workspace-catalog-page .workspace-list-toolbar { border-color: rgba(214,165,44,.19); background: linear-gradient(110deg,rgba(253,191,45,.09),rgba(255,255,255,.72)); }
+.workspace-records-page.workspace-catalog-page .workspace-table tbody tr { height: 76px; }
+.workspace-records-page.workspace-catalog-page .workspace-table td:first-child strong { font-size: 14px; }
+.workspace-records-page.workspace-catalog-page .workspace-table td:nth-child(4),
+.workspace-records-page.workspace-catalog-page .workspace-table td:nth-child(5) { color: #29261e; font-weight: 750; }
+.workspace-records-page.workspace-catalog-page .workspace-table td:last-child { min-width: 215px; }
+.workspace-records-page.workspace-members-page .workspace-records-total { min-width: 132px; border-color: rgba(253,191,45,.28); border-radius: 18px; background: linear-gradient(145deg,rgba(253,191,45,.2),rgba(255,255,255,.82)); }
+.workspace-records-page.workspace-members-page .workspace-records-total strong { font-family: Manrope,'DM Sans',sans-serif; font-size: 1.65rem; letter-spacing: -.05em; }
+.workspace-records-page.workspace-members-page .workspace-list-toolbar { border-color: rgba(40,37,29,.09); background: rgba(255,255,255,.77); }
+.workspace-records-page.workspace-members-page .workspace-table tbody tr { height: 74px; }
+.workspace-records-page.workspace-members-page .workspace-table td:first-child strong { font-size: 13px; }
+.workspace-records-page.workspace-members-page .workspace-table td:first-child small { color: #77736b; }
+.workspace-records-page.workspace-members-page .workspace-table td:nth-child(2) { color: #6a5217; font-weight: 700; }
+
+/* Attendance is an arrival desk first, with today's active visit list and history separated. */
+.workspace-attendance-page { gap: 18px; }
+.workspace-attendance-summary { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 13px; }
+.workspace-attendance-summary article { position: relative; min-height: 112px; align-content: center; gap: 8px; overflow: hidden; padding: 17px 20px; border: 1px solid rgba(255,255,255,.94); border-radius: 18px; background: linear-gradient(145deg,rgba(255,255,255,.94),rgba(255,255,255,.72)); box-shadow: 0 10px 26px rgba(34,31,24,.045),inset 0 1px rgba(255,255,255,.98); }
+.workspace-attendance-summary article:first-child { border-left: 3px solid #d6a220; }
+.workspace-attendance-summary article > span { color: #777166; font-size: 12px; font-weight: 650; }
+.workspace-attendance-summary article > strong { color: #191813; font-family: Manrope,'DM Sans',sans-serif; font-size: 31px; letter-spacing: -.05em; }
+.workspace-attendance-summary article > small { color: #837f75; font-size: 11px; }
+.workspace-attendance-layout { grid-template-columns: minmax(330px,.82fr) minmax(0,1.45fr); gap: 17px; }
+.workspace-attendance-current .workspace-checkin-box { margin: 16px 0 20px; padding: 17px; border: 1px solid rgba(214,165,44,.2); border-radius: 17px; background: linear-gradient(145deg,rgba(253,191,45,.12),rgba(255,255,255,.63)); }
+.workspace-attendance-current .workspace-checkin-box > p { max-width: 48ch; margin: 0 0 15px; color: #625d50; font-size: 12px; line-height: 1.65; }
+.workspace-attendance-current .workspace-inline-form { margin: 0; padding: 0; border: 0; }
+.workspace-attendance-current .workspace-student-picker > label { color: #38342a; font-size: 12px; }
+.workspace-attendance-current .workspace-action { min-width: 142px; }
+.workspace-attendance-current .workspace-table-wrap { margin-top: 16px; }
+.workspace-attendance-history .workspace-list-toolbar { display: grid; grid-template-columns: minmax(0,1.5fr) repeat(2,minmax(130px,.7fr)); align-items: end; }
+.workspace-attendance-history .workspace-list-toolbar label { display: grid; gap: 7px; color: #625e54; font-size: 11px; font-weight: 700; }
+
+/* The loan desk focuses on one new transaction and the live return queue. */
+.workspace-loan-page,
+.workspace-holds-page { gap: 17px; }
+.workspace-loan-snapshot,
+.workspace-holds-overview { display: grid; grid-template-columns: minmax(220px,.8fr) minmax(0,1.2fr); align-items: center; gap: 24px; padding: clamp(20px,2.5vw,30px); border: 1px solid rgba(255,255,255,.15); border-radius: 23px; background: radial-gradient(ellipse at 92% 0%,rgba(253,191,45,.2),transparent 34%),linear-gradient(115deg,#11110f,#201e18 72%,#11100e); box-shadow: 0 18px 42px rgba(24,22,17,.14),inset 0 1px rgba(255,255,255,.12); }
+.workspace-task-intro > span { color: rgba(255,219,130,.82); font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.workspace-task-intro h2 { margin: 9px 0 7px; color: #fff; font-family: Manrope,'DM Sans',sans-serif; font-size: clamp(21px,2.4vw,28px); letter-spacing: -.045em; }
+.workspace-task-intro p { max-width: 40ch; margin: 0; color: rgba(255,255,255,.62); font-size: 12px; line-height: 1.65; }
+.workspace-task-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.workspace-task-facts article { display: grid; min-height: 86px; align-content: space-between; gap: 8px; padding: 14px; border: 1px solid rgba(255,255,255,.14); border-radius: 15px; background: rgba(255,255,255,.08); box-shadow: inset 0 1px rgba(255,255,255,.09); backdrop-filter: blur(14px); }
+.workspace-task-facts article > span { color: rgba(255,255,255,.65); font-size: 10px; line-height: 1.35; }
+.workspace-task-facts article > strong { color: #fff; font-family: Manrope,'DM Sans',sans-serif; font-size: 27px; letter-spacing: -.04em; line-height: 1; }
+.workspace-task-facts article.has-attention { border-color: rgba(255,111,85,.35); background: rgba(140,46,31,.22); }
+.workspace-checkout-panel .workspace-panel-heading > div > span { color: #9b741b; }
+.workspace-checkout-panel .workspace-inline-form { margin-top: 20px; }
+.workspace-checkout-panel .workspace-action { min-width: 156px; }
+.workspace-loans-table-panel .workspace-table td:last-child { min-width: 125px; }
+.workspace-holds-overview { grid-template-columns: minmax(220px,.9fr) minmax(0,1.1fr); }
+.workspace-hold-create-panel { border-top: 3px solid #d7a51f; }
+.workspace-holds-table-panel .workspace-table tbody tr { height: 69px; }
+.workspace-holds-table-panel .workspace-table td:first-child { min-width: 124px; }
+
+/* Reports get their own time-filter, measure strip, and analysis canvas. */
+.workspace-reports { gap: 17px; }
+.workspace-reports > .workspace-panel:first-child { padding-bottom: 17px; }
+.workspace-reports > .workspace-panel:first-child .workspace-list-toolbar { justify-content: flex-start; flex-wrap: wrap; margin: 18px 0; padding: 15px; border: 1px solid rgba(40,37,29,.075); border-radius: 15px; background: rgba(255,255,255,.68); }
+.workspace-reports > .workspace-panel:first-child .workspace-list-toolbar label { display: grid; min-width: 145px; gap: 7px; color: #625e54; font-size: 11px; font-weight: 700; }
+.workspace-report-inventory { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+.workspace-report-inventory > article { display: grid; min-height: 90px; align-content: space-between; gap: 8px; padding: 14px 16px; border: 1px solid rgba(255,255,255,.95); border-radius: 15px; background: linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.68)); box-shadow: inset 0 1px rgba(255,255,255,.98); }
+.workspace-report-inventory > article > span { color: #6f6a5e; font-size: 11px; }
+.workspace-report-inventory > article > strong { color: #201e18; font-family: Manrope,'DM Sans',sans-serif; font-size: 25px; letter-spacing: -.04em; }
+.workspace-report-tabs { display: inline-flex; width: fit-content; max-width: 100%; gap: 4px; margin-top: 19px; padding: 5px; border: 1px solid rgba(36,33,26,.08); border-radius: 14px; background: rgba(31,29,24,.055); }
+.workspace-report-tabs button { min-height: 38px; padding: 0 15px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #615d53; font-size: 12px; font-weight: 700; }
+.workspace-report-tabs button.active { border-color: rgba(255,255,255,.95); background: #fff; color: #29251b; box-shadow: 0 3px 10px rgba(35,31,22,.08); }
+.workspace-report-columns { gap: 15px; }
+.workspace-report-chart { min-width: 0; }
+.workspace-report-chart .workspace-chart-bars { height: 255px; gap: 12px; }
+.workspace-report-chart .workspace-chart-bars > div > div { width: min(100%,40px); border-radius: 10px 10px 4px 4px; background: rgba(214,164,32,.12); }
+.workspace-report-chart .workspace-chart-bars i { background: linear-gradient(180deg,#ffd974,#d99f15); }
+
+/* Audit, access, and policy screens are deliberate admin tools, not generic content cards. */
+.workspace-audit-page .workspace-panel-heading,
+.workspace-staff-page .workspace-panel-heading { padding-bottom: 18px; border-bottom: 1px solid rgba(39,35,25,.08); }
+.workspace-audit-page .workspace-table td:nth-child(3) { color: #4d3a0c; font-weight: 700; text-transform: capitalize; }
+.workspace-staff-page .workspace-inline-form { margin: 18px 0 22px; padding: 19px; border-color: rgba(214,165,44,.16); border-radius: 17px; background: linear-gradient(145deg,rgba(253,191,45,.08),rgba(255,255,255,.74)); }
+.workspace-settings { gap: 17px; }
+.workspace-settings > .workspace-panel { flex: 1 1 440px; }
+.workspace-settings > .workspace-panel:first-child { border-top: 3px solid #d7a51f; }
+.workspace-settings > .workspace-panel:last-child { border-top: 3px solid #292720; }
+.workspace-settings-form { align-items: end; gap: 17px 14px; }
+.workspace-settings-form label { min-width: 0; }
+.workspace-settings-form .workspace-action { min-height: 44px; }
+
+/* Student catalogue, borrowing, attendance, and profile each use their own context. */
+.student-main[data-view='catalog'] .student-card { padding: clamp(22px,3vw,34px); }
+.student-main[data-view='catalog'] .student-card-heading { padding-bottom: 19px; border-bottom: 1px solid rgba(39,35,25,.08); }
+.student-main[data-view='catalog'] .student-search { margin: 0 0 22px; }
+.student-main[data-view='catalog'] .student-book-grid article { border-top: 3px solid rgba(214,165,44,.55); }
+.student-main[data-view='catalog'] .student-book-grid article:nth-child(3n+2) { border-top-color: rgba(38,37,33,.48); }
+.student-main[data-view='catalog'] .student-book-grid article:nth-child(3n) { border-top-color: rgba(214,165,44,.28); }
+.student-books-summary,
+.student-visits-summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin: 0 0 21px; }
+.student-books-summary article,
+.student-visits-summary article { display: grid; min-height: 86px; align-content: space-between; gap: 9px; padding: 14px 15px; border: 1px solid rgba(255,255,255,.95); border-radius: 15px; background: linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.67)); box-shadow: inset 0 1px rgba(255,255,255,.98); }
+.student-books-summary article > span,
+.student-visits-summary article > span { color: #6f6a5e; font-size: 10px; line-height: 1.4; }
+.student-books-summary article > strong,
+.student-visits-summary article > strong { color: #201e18; font-family: Manrope,'DM Sans',sans-serif; font-size: 25px; letter-spacing: -.045em; line-height: 1; }
+.student-books-summary article.has-attention { border-color: rgba(171,72,48,.2); background: linear-gradient(145deg,rgba(255,240,234,.92),rgba(255,255,255,.7)); }
+.student-books-summary article.has-attention > strong { color: #a44b39; }
+.student-visits-summary { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.student-visits-summary article.is-current { border-bottom: 3px solid #d7a51f; }
+.student-main[data-view='books'] .student-card-heading,
+.student-main[data-view='visits'] .student-card-heading { align-items: flex-start; padding-bottom: 18px; border-bottom: 1px solid rgba(39,35,25,.08); }
+.student-main[data-view='books'] .student-table tbody tr:has(.student-status.late) { background: rgba(255,241,235,.45); }
+.student-main[data-view='visits'] .student-table tbody tr:has(.visit-open) { background: rgba(253,191,45,.075); }
+.student-main[data-view='profile'] .student-profile-card { padding: clamp(22px,3vw,34px); }
+.student-main[data-view='profile'] .student-card-heading { padding-bottom: 18px; border-bottom: 1px solid rgba(39,35,25,.08); }
+.student-profile-identity { display: flex; align-items: center; gap: 15px; margin: 20px 0; padding: 18px 20px; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; background: radial-gradient(ellipse at 90% 0%,rgba(253,191,45,.2),transparent 33%),linear-gradient(115deg,#11110f,#201e18 72%,#11100e); box-shadow: 0 15px 34px rgba(24,22,17,.12),inset 0 1px rgba(255,255,255,.1); }
+.student-profile-avatar { display: grid; flex: 0 0 51px; width: 51px; height: 51px; place-items: center; border: 1px solid rgba(253,191,45,.36); border-radius: 16px; background: linear-gradient(145deg,rgba(253,191,45,.25),rgba(255,255,255,.07)); color: #ffe194; font-family: Manrope,'DM Sans',sans-serif; font-size: 16px; font-weight: 800; }
+.student-profile-identity > div { display: grid; min-width: 0; gap: 4px; }
+.student-profile-identity > div > span,
+.student-profile-index > small { color: rgba(255,219,130,.75); font-size: 9px; font-weight: 800; letter-spacing: .1em; }
+.student-profile-identity > div > strong { overflow-wrap: anywhere; color: #fff; font-family: Manrope,'DM Sans',sans-serif; font-size: 18px; letter-spacing: -.025em; }
+.student-profile-identity > div > small { color: rgba(255,255,255,.63); font-size: 11px; }
+.student-profile-index { display: grid; gap: 5px; margin-left: auto; padding-left: 20px; border-left: 1px solid rgba(255,255,255,.15); text-align: right; }
+.student-profile-index > strong { color: #fff; font-size: 13px; }
+.student-main[data-view='profile'] .student-profile-layout { grid-template-columns: minmax(0,1fr) minmax(220px,.52fr); }
+.student-main[data-view='profile'] .student-profile { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.student-main[data-view='profile'] .student-qr { align-self: stretch; }
+
+@media (max-width: 1000px) {
+  .workspace-overview-today .workspace-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .workspace-overview-collection .workspace-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .workspace-attendance-layout { grid-template-columns: minmax(0,1fr); }
+  .workspace-loan-snapshot,
+  .workspace-holds-overview { grid-template-columns: minmax(0,1fr); }
+  .student-profile-index { padding-left: 14px; }
+}
+@media (max-width: 760px) {
+  .workspace-attendance-history .workspace-list-toolbar { grid-template-columns: minmax(0,1fr) repeat(2,minmax(120px,.7fr)); }
+  .workspace-report-inventory { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .student-main[data-view='profile'] .student-profile-layout { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 560px) {
+  .workspace-overview-today { padding: 18px 14px; border-radius: 19px; }
+  .workspace-overview-today .workspace-metrics,
+  .workspace-overview-collection .workspace-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .workspace-overview-today .workspace-stat { min-height: 112px; padding: 14px; border-radius: 15px; }
+  .workspace-overview-collection .workspace-stat { min-height: 90px; padding: 12px; }
+  .workspace-attendance-summary { grid-template-columns: 1fr; }
+  .workspace-attendance-summary article { min-height: 92px; grid-template-columns: 1fr auto; align-items: center; }
+  .workspace-attendance-summary article > strong { grid-column: 2; grid-row: 1 / span 2; }
+  .workspace-attendance-history .workspace-list-toolbar { grid-template-columns: minmax(0,1fr); }
+  .workspace-task-facts { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+  .workspace-task-facts article { min-height: 76px; padding: 11px 9px; }
+  .workspace-task-facts article > span { font-size: 9px; }
+  .workspace-task-facts article > strong { font-size: 23px; }
+  .workspace-report-inventory { gap: 7px; }
+  .workspace-report-inventory > article { min-height: 78px; padding: 11px; }
+  .workspace-report-tabs { width: 100%; }
+  .workspace-report-tabs button { flex: 1 1 auto; padding: 0 8px; }
+  .student-books-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .student-visits-summary { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+  .student-visits-summary article { min-height: 76px; padding: 10px; }
+  .student-visits-summary article > span { font-size: 9px; }
+  .student-visits-summary article > strong { font-size: 22px; }
+  .student-profile-identity { align-items: flex-start; flex-wrap: wrap; padding: 15px; }
+  .student-profile-index { width: 100%; margin: 2px 0 0 66px; padding: 10px 0 0; border-top: 1px solid rgba(255,255,255,.15); border-left: 0; text-align: left; }
+  .student-main[data-view='profile'] .student-profile { grid-template-columns: minmax(0,1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-table tbody tr,
+  .student-book-grid article,
+  .student-metrics article { transition: none !important; }
+}

@@ -137,9 +137,17 @@ export function Workspace({ staff, token, localDevelopment, signOut }: { staff: 
       {error&&<div className="workspace-error" role="alert">{error}</div>}
       {loading&&!loadedViews.has(view)?<PageSkeleton view={view}/>:view==='overview'?<>
         {!dashboard?<div className="workspace-empty">No dashboard data is available yet.</div>:<>
-          <div className="workspace-overview-label"><h2>Circulation at a glance</h2><span>Live figures from your library</span></div>
-          <section className="workspace-metrics" aria-label="Library statistics">
-            <Stat label="Catalogue titles" value={dashboard.titles}/><Stat label="Registered students" value={dashboard.registeredStudents}/><Stat label="Students inside" value={dashboard.currentlyInside}/><Stat label="Today's visits" value={dashboard.todayAttendance}/><Stat label="Active members" value={dashboard.activeMembers}/><Stat label="Available copies" value={dashboard.availableCopies}/><Stat label="On loan" value={dashboard.onLoanCopies}/><Stat label="Overdue" value={dashboard.overdueLoans}/><Stat label="Due today" value={dashboard.dueToday}/><Stat label="Open holds" value={dashboard.actionableHolds}/>
+          <section className="workspace-overview-today" aria-labelledby="workspace-today-title">
+            <div className="workspace-overview-label"><div><span>LIVE LIBRARY SNAPSHOT</span><h2 id="workspace-today-title">Today at the library</h2></div><span>Current operational records</span></div>
+            <div className="workspace-metrics workspace-metrics-primary" aria-label="Today's library activity">
+              <Stat label="Students inside" value={dashboard.currentlyInside}/><Stat label="Today's visits" value={dashboard.todayAttendance}/><Stat label="Overdue books" value={dashboard.overdueLoans}/><Stat label="Due today" value={dashboard.dueToday}/>
+            </div>
+          </section>
+          <section className="workspace-overview-collection" aria-labelledby="workspace-collection-title">
+            <div className="workspace-overview-label"><div><span>COLLECTION & CIRCULATION</span><h2 id="workspace-collection-title">Library records</h2></div><span>Books, students, and requests</span></div>
+            <div className="workspace-metrics workspace-metrics-secondary" aria-label="Collection and circulation records">
+              <Stat label="Catalogue titles" value={dashboard.titles}/><Stat label="Registered students" value={dashboard.registeredStudents}/><Stat label="Active members" value={dashboard.activeMembers}/><Stat label="Available copies" value={dashboard.availableCopies}/><Stat label="On loan" value={dashboard.onLoanCopies}/><Stat label="Open holds" value={dashboard.actionableHolds}/>
+            </div>
           </section>
           <div className="workspace-overview-grid">
             <CopyAvailability available={dashboard.availableCopies} onLoan={dashboard.onLoanCopies}/>
@@ -286,8 +294,14 @@ function ReportChart({title,rows,max}:{title:string;rows:{label:string;value:num
 function LoansPanel({loans,members,busy,checkout,renew,returnLoan}:{loans:Loan[];members:Member[];busy:boolean;checkout:(body:unknown)=>void;renew:(id:string)=>void;returnLoan:(id:string)=>void}){
   const[memberId,setMemberId]=useState('');
   const[barcode,setBarcode]=useState('');
-  const overdue=loans.filter(loan=>new Date(loan.dueAt).getTime()<Date.now()).length;
+  const now=Date.now();
+  const overdue=loans.filter(loan=>new Date(loan.dueAt).getTime()<now).length;
+  const dueSoon=loans.filter(loan=>{const remaining=new Date(loan.dueAt).getTime()-now;return remaining>=0&&remaining<=7*24*60*60*1000;}).length;
   return <div className="workspace-loan-page">
+    <section className="workspace-loan-snapshot" aria-label="Loan desk summary">
+      <div className="workspace-task-intro"><span>LOAN DESK</span><h2>Keep circulation moving.</h2><p>Choose the student and scan the book copy to create a loan.</p></div>
+      <div className="workspace-task-facts"><article><span>Active loans</span><strong>{loans.length}</strong></article><article className={overdue?'has-attention':''}><span>Overdue</span><strong>{overdue}</strong></article><article><span>Due within 7 days</span><strong>{dueSoon}</strong></article></div>
+    </section>
     <section className="workspace-panel workspace-checkout-panel">
       <div className="workspace-panel-heading"><div><span>NEW TRANSACTION</span><h2>Check out a book</h2><p>Select the student and scan or enter the copy barcode.</p></div></div>
       <form className="workspace-inline-form workspace-checkout-form" onSubmit={event=>{event.preventDefault();checkout({memberId,copyBarcode:barcode});}}>
@@ -308,6 +322,10 @@ function HoldsPanel({holds,members,books,busy,create,cancel,fulfill}:{holds:Hold
   const open=holds.filter(hold=>['READY','QUEUED'].includes(hold.status));
   const ready=open.filter(hold=>hold.status==='READY').length;
   return <div className="workspace-holds-page">
+    <section className="workspace-holds-overview" aria-label="Hold queue summary">
+      <div className="workspace-task-intro"><span>STUDENT REQUESTS</span><h2>Hold requests, at a glance.</h2><p>Prepare a request, then follow each title through pickup.</p></div>
+      <div className="workspace-task-facts"><article><span>Open requests</span><strong>{open.length}</strong></article><article className={ready?'has-attention':''}><span>Ready for pickup</span><strong>{ready}</strong></article><article><span>In queue</span><strong>{open.length-ready}</strong></article></div>
+    </section>
     <section className="workspace-panel workspace-hold-create-panel">
       <div className="workspace-panel-heading"><div><span>STUDENT REQUEST</span><h2>Place a book on hold</h2><p>Choose a student and title to add a request to the hold queue.</p></div></div>
       <form className="workspace-inline-form workspace-hold-form" onSubmit={event=>{event.preventDefault();create({memberId,bookId});}}>
