@@ -266,6 +266,7 @@
 .account-field { display: grid; gap: 7px; }
 .account-field>label { color: #25241f; font-size: 12px; font-weight: 700; }
 .account-field input { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid rgb(52 48 38 / 15%); border-radius: 11px; outline: 0; background: rgb(255 255 255 / 72%); color: #111; font: inherit; font-size: 13px; box-shadow: inset 0 1px 2px rgb(0 0 0 / 3%); transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease; }
+.account-field input#account-otp { text-align: center; letter-spacing: .42em; font-size: 18px; font-weight: 750; }
 .account-field input::placeholder { color: #a1a1a1; }
 .account-field input:focus { border-color: #c6941b; background: rgb(255 255 255 / 95%); box-shadow: 0 0 0 4px rgb(253 191 45 / 18%), 0 5px 15px rgb(0 0 0 / 5%); }
 .account-field input[aria-invalid='true'] { border-color: #b24436; }

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { ArrowRight, LoaderCircle } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
@@ -40,44 +40,29 @@ function StudentRegistrationRoute() {
 }
 
 function PasswordRecoveryRoute({ mode }: { mode: 'forgot-password' | 'reset-password' }) {
-  const [recoveryStatus, setRecoveryStatus] = useState<'checking' | 'ready' | 'invalid'>('checking');
-
-  useEffect(() => {
-    if (!supabase) { setRecoveryStatus('invalid'); return; }
-    let active = true;
-    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-    const queryParams = new URLSearchParams(window.location.search);
-    const urlMarksRecovery = hashParams.get('type') === 'recovery' || queryParams.get('type') === 'recovery' || (window.location.pathname === '/reset-password' && queryParams.has('code'));
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!active || mode !== 'reset-password') return;
-      if (event === 'PASSWORD_RECOVERY' && session) setRecoveryStatus('ready');
-    });
-    if (mode === 'forgot-password') setRecoveryStatus('ready');
-    else if (urlMarksRecovery) setRecoveryStatus('ready');
-    else {
-      void supabase.auth.getSession().then(({ data, error }) => {
-        if (!active) return;
-        setRecoveryStatus(!error && data.session && urlMarksRecovery ? 'ready' : 'invalid');
-      });
-    }
-    return () => { active = false; subscription.unsubscribe(); };
-  }, [mode]);
+  const [verifiedRecoveryEmail, setVerifiedRecoveryEmail] = useState<string | null>(null);
 
   async function requestPasswordReset(email: string) {
     if (!supabase) throw new Error('Password recovery is not configured for this site.');
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
     if (error) throw new Error(error.message);
   }
 
-  async function updatePassword(password: string) {
+  async function updatePassword(email: string, token: string, password: string) {
     if (!supabase) throw new Error('Password reset is not configured for this site.');
+    const normalizedEmail = email.trim().toLowerCase();
+    if (verifiedRecoveryEmail !== normalizedEmail) {
+      const { error: verifyError } = await supabase.auth.verifyOtp({ email: normalizedEmail, token: token.trim(), type: 'recovery' });
+      if (verifyError) throw new Error(verifyError.message);
+      setVerifiedRecoveryEmail(normalizedEmail);
+    }
     const { error } = await supabase.auth.updateUser({ password });
     if (error) throw new Error(error.message);
     await supabase.auth.signOut({ scope: 'local' });
-    setRecoveryStatus('invalid');
+    setVerifiedRecoveryEmail(null);
   }
 
-  return <AccountPage mode={mode} localDemo={false} recoveryStatus={recoveryStatus} onRequestPasswordReset={requestPasswordReset} onResetPassword={updatePassword} />;
+  return <AccountPage mode={mode} localDemo={false} onRequestPasswordReset={requestPasswordReset} onResetPassword={updatePassword} />;
 }
 
 function GoogleCallbackRoute() {
