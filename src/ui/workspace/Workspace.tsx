@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeftRight, BarChart3, BookOpen, Bookmark, CalendarDays, DoorOpen, LayoutDashboard, LibraryBig, LogOut, Plus, RefreshCw, Settings, ShieldCheck, UsersRound, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, BarChart3, BookOpen, Bookmark, CalendarDays, DoorOpen, LayoutDashboard, LogOut, Plus, RefreshCw, Settings, ShieldCheck, UsersRound, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { apiFetch } from '../api/http';
 import { WorkspaceNotifications } from '../components/NotificationPlaceholder';
 import { BrandLogo } from '../components/BrandLogo';
+import brandMark from '../assets/libtrack-mark.jpg';
 
 type Page<T> = { items: T[]; page: number; size: number; total: number };
 type Book = { id: string; title: string; isbn: string | null; publisher: string | null; publicationYear: number | null; description: string | null; authors: string; categories: string; copies: number; availableCopies: number };
@@ -126,7 +127,7 @@ export function Workspace({ staff, token, localDevelopment, signOut }: { staff: 
     staff:'Manage accounts with access to the library workspace.',
   };
   return <div className="workspace-shell">
-    <aside className="workspace-nav"><div className="auth-brand"><span className="workspace-brand-mark" aria-hidden="true"><LibraryBig size={21}/></span><BrandLogo className="brand-logo-sidebar" /></div>
+    <aside className="workspace-nav"><div className="auth-brand"><img className="workspace-brand-mark" src={brandMark} alt="LibTrack"/><BrandLogo className="brand-logo-sidebar" /></div>
       <p className="workspace-nav-label">LIBRARY</p>
       <Link className="workspace-nav-item workspace-nav-link" to="/kiosk" aria-label="Entrance QR" title="Entrance QR"><DoorOpen size={19} aria-hidden="true"/><span className="workspace-nav-text">Entrance QR</span></Link>
       {(['overview','members','attendance','catalog','loans','holds','reports',...(staff.role==='ADMIN'?['staff','settings','audit']:[])] as View[]).map((item) => { const Icon = viewIcons[item]; return <button key={item} aria-label={title[item]} title={title[item]} className={`workspace-nav-item ${view===item?'selected':''}`} onClick={() => {setView(item);setQuery('');setVisitFrom('');setVisitTo('');}}><Icon size={19} strokeWidth={1.8} aria-hidden="true"/><span className="workspace-nav-text">{title[item]}</span></button>; })}

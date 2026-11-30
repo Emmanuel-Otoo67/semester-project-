@@ -342,7 +342,7 @@ body{min-width:320px}
 .student-sidebar{position:sticky;top:12px;z-index:30;align-self:start;width:82px;height:calc(100vh - 24px);margin:12px 0 12px 12px;padding:19px 9px 12px;overflow:hidden;border:1px solid rgba(255,255,255,.78);border-radius:22px;background:linear-gradient(150deg,rgba(255,255,255,.77),rgba(255,255,255,.48));box-shadow:0 18px 48px rgba(22,23,24,.10),inset 0 1px 0 rgba(255,255,255,.94);backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);transition:width .34s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,background .28s ease}
 .student-sidebar:hover,.student-sidebar:focus-within{width:252px;background:linear-gradient(150deg,rgba(255,255,255,.91),rgba(255,255,255,.72));box-shadow:0 22px 58px rgba(22,23,24,.18),inset 0 1px 0 #fff}
 .student-brand{width:100%;min-height:47px;align-items:center;justify-content:center;gap:11px;padding:0 0 23px;overflow:hidden;white-space:nowrap}
-.student-brand-mark{display:grid;flex:0 0 42px;width:42px;height:42px;place-items:center;border:1px solid rgba(253,191,45,.35);border-radius:14px;background:linear-gradient(145deg,#171612,#050505);color:#fdbf2d;box-shadow:0 7px 18px rgba(0,0,0,.12)}
+.student-brand-mark{display:block;flex:0 0 42px;width:42px;height:42px;object-fit:cover;border:1px solid rgba(253,191,45,.35);border-radius:14px;background:#050505;box-shadow:0 7px 18px rgba(0,0,0,.12)}
 .student-brand .brand-logo-sidebar{display:none;width:166px;height:42px}
 .student-sidebar:hover .student-brand,.student-sidebar:focus-within .student-brand{justify-content:flex-start;padding-right:4px;padding-left:4px}
 .student-sidebar:hover .student-brand-mark,.student-sidebar:focus-within .student-brand-mark{display:none}
@@ -470,7 +470,7 @@ body{min-width:320px}
 .workspace-nav{position:sticky;top:12px;z-index:30;align-self:start;width:82px;height:calc(100vh - 24px);margin:12px 0 12px 12px;padding:18px 9px 12px;overflow:hidden;border:1px solid rgba(255,255,255,.82);border-radius:22px;background:linear-gradient(150deg,rgba(255,255,255,.8),rgba(255,255,255,.5));box-shadow:0 18px 48px rgba(22,23,24,.10),inset 0 1px 0 rgba(255,255,255,.95);backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);transition:width .34s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,background .28s ease}
 .workspace-nav:hover,.workspace-nav:focus-within{width:252px;background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(255,255,255,.73));box-shadow:0 22px 58px rgba(22,23,24,.18),inset 0 1px 0 #fff}
 .workspace-nav .auth-brand{width:100%;min-height:47px;align-items:center;justify-content:center;gap:11px;margin:0 0 22px;overflow:hidden;white-space:nowrap}
-.workspace-brand-mark{display:grid;flex:0 0 42px;width:42px;height:42px;place-items:center;border:1px solid rgba(253,191,45,.36);border-radius:14px;background:linear-gradient(145deg,#171612,#050505);color:#fdbf2d;box-shadow:0 7px 18px rgba(0,0,0,.13)}
+.workspace-brand-mark{display:block;flex:0 0 42px;width:42px;height:42px;object-fit:cover;border:1px solid rgba(253,191,45,.36);border-radius:14px;background:#050505;box-shadow:0 7px 18px rgba(0,0,0,.13)}
 .workspace-nav .brand-logo-sidebar{display:none;width:166px;height:42px}
 .workspace-nav:hover .auth-brand,.workspace-nav:focus-within .auth-brand{justify-content:flex-start;padding:0 4px}
 .workspace-nav:hover .workspace-brand-mark,.workspace-nav:focus-within .workspace-brand-mark{display:none}
