@@ -86,6 +86,12 @@ class SupportAuthorizationTest {
         mvc.perform(get("/api/v1/members")).andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void supportRouteDoesNotRunJwtAuthenticationEvenWhenAStaleBearerTokenIsPresent() throws Exception {
+        mvc.perform(get("/api/v1/public/support").header("Authorization", "Bearer stale-token"))
+                .andExpect(status().isMethodNotAllowed());
+    }
+
     static class RecordingSupportEmailService implements SupportEmailService {
         final java.util.List<SupportRequest> sent = new java.util.ArrayList<>();
         @Override public void send(SupportRequest request) { sent.add(request); }
