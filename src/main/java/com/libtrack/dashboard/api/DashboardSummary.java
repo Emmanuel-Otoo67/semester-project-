@@ -6,4 +6,5 @@ import java.util.Map;
 public record DashboardSummary(long titles, long activeMembers, long availableCopies, long onLoanCopies,
                                long overdueLoans, long dueToday, long actionableHolds,
                                long registeredStudents, long currentlyInside, long todayAttendance,
-                               List<Map<String, Object>> recentActivity) {}
+                               List<Map<String, Object>> recentActivity,
+                               List<DailyCirculation> circulationActivity) {}

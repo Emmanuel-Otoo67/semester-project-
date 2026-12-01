@@ -14,7 +14,7 @@ type Book = { id: string; title: string; isbn: string | null; publisher: string 
 type BookCopyCode = { id: string; barcode: string; status: string };
 type Member = { id: string; libraryNumber: string; firstName: string; lastName: string; memberType: string; email: string | null; phone: string | null; status: string; programme?: string | null; level?: string | null };
 type AttendanceRecord = { id: string; memberId: string; libraryNumber: string; studentName: string; programme: string | null; level: string | null; checkedInAt: string; checkedOutAt: string | null };
-type Dashboard = { titles: number; activeMembers: number; availableCopies: number; onLoanCopies: number; overdueLoans: number; dueToday: number; actionableHolds: number; registeredStudents: number; currentlyInside: number; todayAttendance: number; recentActivity: { action: string; entityType: string; occurredAt: string; actorName: string | null }[] };
+type Dashboard = { titles: number; activeMembers: number; availableCopies: number; onLoanCopies: number; overdueLoans: number; dueToday: number; actionableHolds: number; registeredStudents: number; currentlyInside: number; todayAttendance: number; recentActivity: { action: string; entityType: string; occurredAt: string; actorName: string | null }[]; circulationActivity?: { date: string; checkouts: number; returns: number }[] };
 type LibraryReports = { from:string;to:string;attendanceByDay:{date:string;visits:number;students:number}[];borrowingByTitle:{title:string;checkouts:number}[];returnsByDay:{date:string;returns:number}[];overdueBooks:{libraryNumber:string;studentName:string;title:string;barcode:string;dueAt:string;overdueDays:number}[];inventory:{total:number;available:number;borrowed:number;on_hold:number} };
 type Loan = { id:string; memberId:string; libraryNumber:string; memberName:string; barcode:string; title:string; dueAt:string; returnedAt:string|null; renewalCount:number };
 type Hold = { id:string; status:string; title:string; memberName:string; libraryNumber:string; requestedAt:string; readyUntil:string|null };
@@ -152,6 +152,7 @@ export function Workspace({ staff, token, localDevelopment, signOut }: { staff: 
               <Stat label="Catalogue titles" value={dashboard.titles}/><Stat label="Registered students" value={dashboard.registeredStudents}/><Stat label="Active members" value={dashboard.activeMembers}/><Stat label="Available copies" value={dashboard.availableCopies}/><Stat label="On loan" value={dashboard.onLoanCopies}/><Stat label="Open holds" value={dashboard.actionableHolds}/>
             </div>
           </section>
+          <CirculationTrend data={dashboard.circulationActivity ?? []}/>
           <div className="workspace-overview-grid">
             <CopyAvailability available={dashboard.availableCopies} onLoan={dashboard.onLoanCopies}/>
             <section className="workspace-panel workspace-activity-panel"><div className="workspace-panel-heading"><div><span>RECENT</span><h2>Library activity</h2></div><span className="workspace-live-indicator">Live</span></div>{dashboard.recentActivity.length===0?<p className="workspace-muted">No activity has been recorded yet.</p>:<div className="workspace-activity">{dashboard.recentActivity.map((event,index)=><div key={`${event.action}-${index}`}><strong>{event.action.replace(/_/g,' ').toLowerCase()}</strong><span>{event.entityType.toLowerCase()} · {event.actorName??'Staff account'} · {new Date(event.occurredAt).toLocaleString()}</span></div>)}</div>}</section>
@@ -223,7 +224,25 @@ function CopyAvailability({available,onLoan}:{available:number;onLoan:number}){
   </section>;
 }
 
-function DashboardSkeleton(){return <div className="workspace-dashboard-skeleton" aria-label="Loading library overview" aria-busy="true"><div className="workspace-skeleton-label"/><div className="workspace-skeleton-metrics">{Array.from({length:7},(_,index)=><div className="workspace-skeleton-card" key={index}><i/><b/><span/></div>)}</div><div className="workspace-skeleton-lower"><div className="workspace-skeleton-chart"/><div className="workspace-skeleton-activity"><i/><span/><span/><span/></div></div></div>}
+function DashboardSkeleton(){return <div className="workspace-dashboard-skeleton" aria-label="Loading library overview" aria-busy="true"><div className="workspace-skeleton-label"/><div className="workspace-skeleton-metrics">{Array.from({length:7},(_,index)=><div className="workspace-skeleton-card" key={index}><i/><b/><span/></div>)}</div><div className="workspace-skeleton-trend" aria-hidden="true"><i/><div>{[38,60,46,75,52,88,65].map((height,index)=><span key={index} style={{height:`${height}%`}}/>)}</div></div><div className="workspace-skeleton-lower"><div className="workspace-skeleton-chart"/><div className="workspace-skeleton-activity"><i/><span/><span/><span/></div></div></div>}
+
+function CirculationTrend({data}:{data:{date:string;checkouts:number;returns:number}[]}){
+  const maxValue=Math.max(1,...data.flatMap(day=>[day.checkouts,day.returns]));
+  const chartTop=18, chartBottom=134, chartHeight=chartBottom-chartTop;
+  const checkouts=data.reduce((sum,day)=>sum+day.checkouts,0);
+  const returns=data.reduce((sum,day)=>sum+day.returns,0);
+  return <section className="workspace-panel workspace-trend-panel" aria-labelledby="workspace-trend-title">
+    <div className="workspace-trend-heading"><div><span>LAST 7 DAYS</span><h2 id="workspace-trend-title">Borrowing and returns</h2><p>Daily checkouts compared with completed returns.</p></div><div className="workspace-trend-totals"><span><i className="workspace-trend-key checkouts"/>Checked out <strong>{checkouts.toLocaleString()}</strong></span><span><i className="workspace-trend-key returns"/>Returned <strong>{returns.toLocaleString()}</strong></span></div></div>
+    {!data.length?<p className="workspace-trend-empty">No circulation history is available yet.</p>:<svg className="workspace-trend-chart" viewBox="0 0 560 174" role="img" aria-label="Daily book checkouts and returns over the last seven days">
+      {[0,1,2,3].map(line=>{const y=chartTop+(chartHeight/3)*line;return <g key={line}><line className="workspace-trend-gridline" x1="32" y1={y} x2="548" y2={y}/><text className="workspace-trend-axis-label" x="25" y={y+4} textAnchor="end">{Math.round(maxValue*(1-line/3))}</text></g>;})}
+      {data.map((day,index)=>{const center=64+index*72;const checkoutHeight=day.checkouts/maxValue*chartHeight;const returnHeight=day.returns/maxValue*chartHeight;const date=new Date(`${day.date}T12:00:00`);const label=new Intl.DateTimeFormat(undefined,{weekday:'short'}).format(date);return <g key={day.date}>
+        <rect className="workspace-trend-bar checkouts" x={center-15} y={chartBottom-checkoutHeight} width="18" height={checkoutHeight} rx="4"><title>{`${label}: ${day.checkouts} checked out`}</title></rect>
+        <rect className="workspace-trend-bar returns" x={center+5} y={chartBottom-returnHeight} width="18" height={returnHeight} rx="4"><title>{`${label}: ${day.returns} returned`}</title></rect>
+        <text className="workspace-trend-date" x={center+4} y="160" textAnchor="middle">{label}</text>
+      </g>;})}
+    </svg>}
+  </section>;
+}
 
 function PageSkeleton({view}:{view:View}){
   if(view==='overview')return <DashboardSkeleton/>;

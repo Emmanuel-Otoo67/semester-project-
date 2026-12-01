@@ -1030,3 +1030,22 @@ html[data-theme] body { background: var(--theme-bg); color: var(--theme-text); t
 :root[data-theme="dark"] .workspace-activity-panel .workspace-activity > div {
   border-top-color: var(--theme-border);
 }
+:root[data-theme="dark"] .workspace-trend-panel {
+  border-color: var(--theme-border);
+  background: linear-gradient(145deg, #1b1b1b, #131313 76%);
+}
+:root[data-theme="dark"] .workspace-trend-heading h2,
+:root[data-theme="dark"] .workspace-trend-totals strong { color: var(--theme-text); }
+:root[data-theme="dark"] .workspace-trend-heading p,
+:root[data-theme="dark"] .workspace-trend-totals > span,
+:root[data-theme="dark"] .workspace-trend-empty { color: var(--theme-muted); }
+:root[data-theme="dark"] .workspace-trend-gridline { stroke: rgba(229,198,117,.16); }
+:root[data-theme="dark"] .workspace-trend-axis-label,
+:root[data-theme="dark"] .workspace-trend-date { fill: #aaa295; }
+:root[data-theme="dark"] .workspace-trend-bar.checkouts { fill: #d4ad58; }
+:root[data-theme="dark"] .workspace-trend-bar.returns { fill: #807b70; }
+:root[data-theme="dark"] .workspace-skeleton-trend { border-color: var(--theme-border); background: #171717; }
+:root[data-theme="dark"] .workspace-skeleton-trend > i { background: #2b2b2b; }
+:root[data-theme="dark"] .workspace-skeleton-trend > div { border-bottom-color: rgba(229,198,117,.16); }
+:root[data-theme="dark"] .workspace-skeleton-trend span { background: linear-gradient(180deg,rgba(229,198,117,.35),rgba(229,198,117,.08)); }
+:root[data-theme="dark"] .workspace-skeleton-trend::after { background: linear-gradient(90deg,transparent,rgba(229,198,117,.12),transparent); }

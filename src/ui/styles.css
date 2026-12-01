@@ -199,6 +199,34 @@ body{min-width:320px}
   .workspace-ring-value,.workspace-refresh,.workspace-action,.workspace-table-action,.workspace-nav-item,.workspace-activity>div{transition:none}
 }
 
+.workspace-trend-panel{margin-bottom:18px;padding:22px 24px 13px;overflow:hidden}
+.workspace-trend-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.workspace-trend-heading>div:first-child>span{color:#9a760e;font-size:10px;font-weight:800;letter-spacing:.1em}
+.workspace-trend-heading h2{margin:5px 0 4px;color:#201e19;font-size:19px;font-weight:750;letter-spacing:-.035em}
+.workspace-trend-heading p{margin:0;color:#77736a;font-size:12px;line-height:1.5}
+.workspace-trend-totals{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:9px 18px;padding-top:5px}
+.workspace-trend-totals>span{display:flex;align-items:center;gap:7px;color:#77736a;font-size:11px;white-space:nowrap}
+.workspace-trend-totals strong{color:#29271f;font-size:13px;font-variant-numeric:tabular-nums}
+.workspace-trend-key{width:8px;height:8px;border-radius:50%;background:#c99b36}
+.workspace-trend-key.returns{background:#8d8a82}
+.workspace-trend-chart{display:block;width:100%;height:auto;max-height:205px;margin-top:10px;overflow:visible}
+.workspace-trend-gridline{stroke:rgba(75,68,52,.12);stroke-width:1;stroke-dasharray:3 5}
+.workspace-trend-axis-label,.workspace-trend-date{fill:#8a8579;font-family:inherit;font-size:10px}
+.workspace-trend-bar{transform-box:fill-box;transform-origin:center bottom;animation:workspace-trend-bar-in .55s cubic-bezier(.2,.7,.2,1) both}
+.workspace-trend-bar.checkouts{fill:#c99b36}
+.workspace-trend-bar.returns{fill:#85827a}
+.workspace-trend-empty{margin:24px 0 15px;color:#77736a;font-size:12px}
+.workspace-skeleton-trend{position:relative;display:grid;align-content:space-between;gap:24px;min-height:184px;overflow:hidden;padding:21px 24px;border:1px solid #eaeaea;border-radius:16px;background:rgba(255,255,255,.76)}
+.workspace-skeleton-trend>i{width:175px;height:12px;border-radius:999px;background:#efefec}
+.workspace-skeleton-trend>div{display:flex;align-items:flex-end;justify-content:space-around;height:102px;padding:0 6% 8px;border-bottom:1px solid rgba(75,68,52,.12)}
+.workspace-skeleton-trend span{width:clamp(12px,3%,25px);border-radius:5px 5px 1px 1px;background:linear-gradient(180deg,rgba(201,163,74,.44),rgba(201,163,74,.14));animation:workspace-skeleton-bar 1.2s ease-in-out infinite alternate}
+.workspace-skeleton-trend span:nth-child(even){animation-delay:.2s}
+.workspace-skeleton-trend::after{position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);content:"";animation:workspace-shimmer 1.45s ease-in-out infinite}
+@keyframes workspace-trend-bar-in{from{transform:scaleY(0);opacity:.45}to{transform:scaleY(1);opacity:1}}
+@keyframes workspace-skeleton-bar{from{opacity:.45}to{opacity:1}}
+@media(max-width:600px){.workspace-trend-panel{padding:18px 15px 10px}.workspace-trend-heading{display:grid;gap:12px}.workspace-trend-totals{justify-content:flex-start;padding-top:0}.workspace-trend-chart{margin-top:12px}.workspace-skeleton-trend{min-height:166px;padding:18px 15px}}
+@media(prefers-reduced-motion:reduce){.workspace-trend-bar{animation:none}.workspace-skeleton-trend span{animation:none}.workspace-skeleton-trend::after{animation:none}}
+
 /* Student portal: quiet, focused workspace within the established black and amber brand. */
 .student-shell{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr);background:radial-gradient(ellipse at 92% 0%,rgba(253,191,45,.10),transparent 30%),#f5f6f8;color:#171717}
 .student-sidebar{position:sticky;top:0;height:100vh;padding:28px 18px 18px;background:rgba(255,255,255,.82);border-right:1px solid rgba(25,25,25,.08);backdrop-filter:blur(18px);display:flex;flex-direction:column}
