@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { ApiError, apiFetch } from '../api/http';
 import { localDevelopmentMode, supabase, supabaseConfigured } from './supabase';
@@ -14,7 +14,7 @@ type AuthState = {
   error: string | null;
   configurationError: boolean;
   localDevelopment: boolean;
-  signIn: (email: string, password: string, audience: 'STUDENT' | 'STAFF') => Promise<void>;
+  signIn: (email: string, password: string) => Promise<void>;
   signInWithGoogle: (audience: 'STUDENT' | 'STAFF') => Promise<void>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -27,6 +27,7 @@ export function AuthProvider({ children, restoreSessionOnMount = true }: { child
   const [student, setStudent] = useState<StudentSession | null>(null);
   const [loading, setLoading] = useState(restoreSessionOnMount);
   const [error, setError] = useState<string | null>(null);
+  const signingIn = useRef(false);
 
   const resolveStaff = useCallback(async (current: Session | null) => {
     if (localDevelopmentMode) {
@@ -96,31 +97,36 @@ export function AuthProvider({ children, restoreSessionOnMount = true }: { child
       await resolveStaff(data.session);
       if (alive) setLoading(false);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!alive) return;
+      // getSession() above already resolves this initial state; only later auth changes need a new lookup.
+      if (event === 'INITIAL_SESSION') return;
       setSession(nextSession);
-      window.setTimeout(() => { if (alive) void resolveStaff(nextSession); }, 0);
+      // The credential form performs the single protected-profile lookup before routing.
+      if (signingIn.current) return;
+      setLoading(true);
+      window.setTimeout(() => {
+        if (alive) void resolveStaff(nextSession).finally(() => { if (alive) setLoading(false); });
+      }, 0);
     });
     const handleUnauthorized = () => { void supabase?.auth.signOut(); };
     window.addEventListener('libtrack:unauthorized', handleUnauthorized);
     return () => { alive = false; listener.subscription.unsubscribe(); window.removeEventListener('libtrack:unauthorized', handleUnauthorized); };
   }, [restoreSessionOnMount, resolveStaff]);
 
-  const signIn = useCallback(async (email: string, password: string, audience: 'STUDENT' | 'STAFF') => {
+  const signIn = useCallback(async (email: string, password: string) => {
     if (localDevelopmentMode) throw new Error('Sign-in is disabled in local development mode.');
     if (!supabase) throw new Error('Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to enable sign-in.');
     setError(null);
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    if (signInError) throw new Error('Email or password was not accepted.');
-    setSession(data.session);
-    const role = await resolveStaff(data.session);
-    if (!role) throw new Error('This account does not have an active LibTrack profile. Students can create their account from Student sign in.');
-    const accountIsStudent = role === 'STUDENT';
-    const requestedStudentPortal = audience === 'STUDENT';
-    if (accountIsStudent !== requestedStudentPortal) {
-      throw new Error(role === 'STUDENT'
-        ? 'This is a student account. Choose Student sign in.'
-        : 'This is a staff account. Choose Staff sign in.');
+    signingIn.current = true;
+    try {
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (signInError) throw new Error('Email or password was not accepted.');
+      if (!data.session) throw new Error('No active sign-in session was returned. Check your email verification and try again.');
+      setSession(data.session);
+      await resolveStaff(data.session);
+    } finally {
+      signingIn.current = false;
     }
   }, [resolveStaff]);
 

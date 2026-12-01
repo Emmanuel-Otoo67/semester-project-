@@ -34,8 +34,8 @@ async function renderAt(path: string, localMode: boolean) {
   vi.stubEnv('VITE_SUPABASE_URL', '');
   vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', '');
   installFetch();
-  const { default: AppRoutes } = await import('./AppRoutes');
-  return render(<MemoryRouter initialEntries={[path]}><AppRoutes /></MemoryRouter>);
+  const { default: App } = await import('../App');
+  return render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
 }
 
 describe('LibTrack route shell', () => {

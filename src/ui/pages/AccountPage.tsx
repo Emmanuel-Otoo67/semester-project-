@@ -9,7 +9,7 @@ export type AccountMode = 'sign-in' | 'create-account' | 'forgot-password' | 've
 type AccountPageProps = {
   mode: AccountMode;
   localDemo: boolean;
-  onSignIn?: (email: string, password: string, audience: 'STUDENT' | 'STAFF') => Promise<void>;
+  onSignIn?: (email: string, password: string) => Promise<void>;
   signInAudience?: 'STUDENT' | 'STAFF';
   authError?: string | null;
   signInDisabled?: boolean;
@@ -101,11 +101,11 @@ export default function AccountPage({ mode, localDemo, onSignIn, signInAudience 
       }
       setSubmitting(true);
       try {
-        await onSignIn(email.trim(), password, signInAudience);
+        await onSignIn(email.trim(), password);
         setPassword('');
         const returnTo = (location.state as { returnTo?: unknown } | null)?.returnTo;
         const safeReturnTo = typeof returnTo === 'string' && returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : null;
-        navigate(safeReturnTo ?? (signInAudience === 'STAFF' ? '/dashboard' : '/student'));
+        navigate(safeReturnTo ?? (signInAudience === 'STAFF' ? '/dashboard' : '/student'), { state: { authAudience: signInAudience } });
       } catch (cause) {
         setFeedback({ kind: 'error', text: cause instanceof Error ? cause.message : 'Sign-in failed. Try again.' });
       } finally {
@@ -281,9 +281,10 @@ export default function AccountPage({ mode, localDemo, onSignIn, signInAudience 
           {feedback && <p className={`account-feedback ${feedback.kind}`} role={feedback.kind === 'error' ? 'alert' : 'status'}>{feedback.text}</p>}
 
           <button className="account-submit" type="submit" disabled={submitting || (mode === 'sign-in' && signInDisabled)}>
-            {submitting ? (mode === 'sign-in' ? 'Signing in…' : 'Please wait…') : mode === 'sign-in' ? 'Continue' : mode === 'create-account' ? awaitingOtp ? 'Verify email and open dashboard' : 'Create account' : mode === 'forgot-password' ? 'Send recovery code' : mode === 'verify-recovery-code' ? 'Verify code' : 'Save new password'}
+          {submitting ? (mode === 'sign-in' ? 'Verifying…' : 'Please wait…') : mode === 'sign-in' ? 'Continue' : mode === 'create-account' ? awaitingOtp ? 'Verify email and open dashboard' : 'Create account' : mode === 'forgot-password' ? 'Send recovery code' : mode === 'verify-recovery-code' ? 'Verify code' : 'Save new password'}
             {!submitting && <ArrowRight size={17} />}
           </button>
+          {mode === 'sign-in' && submitting && <div className="account-auth-progress" role="status" aria-live="polite"><span className="account-auth-progress-mark" aria-hidden="true"/><div><strong>Checking your sign-in</strong><span>Verifying your details with the secure account service.</span></div></div>}
           {mode === 'create-account' && awaitingOtp && <button className="account-forgot-link account-resend-code" type="button" onClick={() => void resendOtp()} disabled={submitting}>Resend verification code</button>}
           {mode === 'verify-recovery-code' && !localDemo && <button className="account-forgot-link account-resend-code" type="button" onClick={() => void resendRecoveryCode()} disabled={submitting}>Resend recovery code</button>}
         </form>}

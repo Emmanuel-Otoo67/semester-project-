@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from 'react';
-import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ArrowRight, LoaderCircle } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import { AuthProvider, useAuth } from '../auth/AuthProvider';
@@ -28,10 +28,12 @@ function SignInChoiceRoute() {
 
 function SignInRoute({ audience }: { audience: 'STUDENT' | 'STAFF' }) {
   const { loading, error, configurationError, signIn, signInWithGoogle } = useAuth();
+  const location = useLocation();
   if (loading) return <main className="auth-shell"><div className="auth-card auth-loading"><LoaderCircle className="spin" /><span>Checking your LibTrack session…</span></div></main>;
+  const redirectedError = (location.state as { signInError?: unknown } | null)?.signInError;
   const authError = configurationError
     ? 'Sign-in is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY for this environment.'
-    : error;
+    : error ?? (typeof redirectedError === 'string' ? redirectedError : null);
   return <AccountPage mode="sign-in" localDemo={false} signInAudience={audience} onSignIn={signIn} onGoogleSignIn={signInWithGoogle} authError={authError} signInDisabled={configurationError} />;
 }
 
@@ -102,13 +104,20 @@ function GoogleCallbackRoute() {
 
 function DashboardRoute() {
   const { loading, session, staff, student, error, localDevelopment, signOut, refresh } = useAuth();
+  const location = useLocation();
 
   if (loading) return <WorkspaceLoading/>;
   if (staff && (session || localDevelopment)) {
     return <Workspace staff={staff} token={session?.access_token} localDevelopment={localDevelopment} signOut={signOut} />;
   }
   if (student && session) return <Navigate to="/student" replace />;
-  if (!localDevelopment) return <Navigate to="/sign-in" replace />;
+  if (!localDevelopment) {
+    if (session) {
+      const authAudience = (location.state as { authAudience?: 'STUDENT' | 'STAFF' } | null)?.authAudience;
+      return <Navigate to={authAudience === 'STUDENT' ? '/student/sign-in' : '/staff/sign-in'} state={{ signInError: error ?? 'This account does not have an active LibTrack profile.' }} replace />;
+    }
+    return <Navigate to="/sign-in" replace />;
+  }
 
   return <main className="auth-shell"><section className="auth-card">
     <div className="auth-brand"><BrandLogo className="brand-logo-auth-card" /></div>
@@ -119,10 +128,15 @@ function DashboardRoute() {
 }
 
 function StudentRoute() {
-  const { loading, session, student, staff, signOut } = useAuth();
+  const { loading, session, student, staff, error, signOut } = useAuth();
+  const location = useLocation();
   if (loading) return <WorkspaceLoading />;
   if (staff && session) return <Navigate to="/dashboard" replace />;
-  if (!student || !session) return <Navigate to="/sign-in" replace />;
+  if (!student || !session) {
+    if (session) return <Navigate to="/student/sign-in" state={{ signInError: error ?? 'This account does not have an active LibTrack student profile.' }} replace />;
+    const authAudience = (location.state as { authAudience?: 'STUDENT' | 'STAFF' } | null)?.authAudience;
+    return <Navigate to={authAudience === 'STAFF' ? '/staff/sign-in' : '/student/sign-in'} replace />;
+  }
   return <Suspense fallback={<WorkspaceLoading />}><StudentPortal student={student} token={session.access_token} signOut={signOut} /></Suspense>;
 }
 

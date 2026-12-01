@@ -76,14 +76,14 @@ describe('AuthProvider workspace entry', () => {
     await waitFor(() => expect(requests.some(request => request.url.endsWith('/api/v1/dashboard/summary'))).toBe(true));
     expect(requests.filter(request => request.url.includes('/api/v1/')).every(request => request.authorization === null)).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Staff access' }));
-    expect(await screen.findByText(/Staff account linking requires Supabase Auth/)).toBeTruthy();
+    expect(await screen.findByText(/Staff account setup requires Supabase Auth and is unavailable in local development mode/)).toBeTruthy();
     expect(screen.queryByLabelText('Supabase Auth user UUID')).toBeNull();
   });
 
   it('keeps the Supabase sign-in gate when local mode is off', async () => {
     await renderApp(false, '/sign-in');
 
-    expect(await screen.findByRole('heading', { name: 'Sign in to your library' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Choose your portal' })).toBeTruthy();
     expect(requests).toHaveLength(0);
   });
 

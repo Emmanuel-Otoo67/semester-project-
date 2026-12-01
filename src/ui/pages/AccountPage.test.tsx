@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import AccountPage, { type AccountMode } from './AccountPage';
 
@@ -25,7 +25,7 @@ afterEach(() => {
 
 describe('LibTrack account screens', () => {
   it.each([
-    ['sign-in', 'Sign in to your library'],
+    ['sign-in', 'Student sign in'],
     ['create-account', 'Create your account'],
     ['forgot-password', 'Forgot password'],
     ['reset-password', 'Reset password'],
@@ -45,11 +45,25 @@ describe('LibTrack account screens', () => {
   it('links related sign-in and recovery pages together', () => {
     renderAccount('sign-in');
     expect(screen.getByRole('link', { name: 'Forgot password?' }).getAttribute('href')).toBe('/forgot-password');
-    expect(screen.getByRole('link', { name: 'Create an account' }).getAttribute('href')).toBe('/create-account');
+    expect(screen.getByRole('link', { name: 'Create a student account' }).getAttribute('href')).toBe('/create-account');
 
     cleanup();
     renderAccount('forgot-password');
     expect(screen.getByRole('link', { name: 'Back to sign in' }).getAttribute('href')).toBe('/sign-in');
+  });
+
+  it('explains that sign-in details are being verified while the request is pending', async () => {
+    let finishSignIn!: () => void;
+    const signIn = vi.fn(() => new Promise<void>(resolve => { finishSignIn = resolve; }));
+    renderAccount('sign-in', false, signIn);
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'ama@example.edu' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'password8' } });
+
+    submitForm('Student sign in');
+
+    expect(await screen.findByRole('status')).toBeTruthy();
+    expect(screen.getByText(/verifying your details with the secure account service/i)).toBeTruthy();
+    await act(async () => { finishSignIn(); });
   });
 
   it('offers a direct way to finish student setup after an unlinked sign-in', () => {
@@ -59,7 +73,7 @@ describe('LibTrack account screens', () => {
 
   it('clearly explains that signup creates the student profile automatically', () => {
     render(<MemoryRouter initialEntries={['/create-account']}><AccountPage mode="create-account" localDemo={false} onCreateStudent={vi.fn()} /></MemoryRouter>);
-    expect(screen.getByText(/creates your account and student profile together/i)).toBeTruthy();
+    expect(screen.getByText(/verify your email to finish creating your account and student profile/i)).toBeTruthy();
     expect(screen.getByLabelText('First name')).toBeTruthy();
     expect(screen.getByLabelText('Last name')).toBeTruthy();
     expect(screen.getByLabelText('Programme / department')).toBeTruthy();
@@ -159,7 +173,7 @@ describe('LibTrack account screens', () => {
     fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'password8' } });
     submitForm('Create your account');
     await waitFor(() => expect(createStudent).toHaveBeenCalledWith({ indexNumber: 'S-101', firstName: 'Jordan', lastName: 'Mensah', programme: 'Computer Science', level: 'Level 300' }, 'jordan@example.test', 'password8'));
-    expect(await screen.findByRole('status')).toHaveProperty('textContent', expect.stringMatching(/check your email, then sign in to continue/i));
+    expect(await screen.findByRole('status')).toHaveProperty('textContent', expect.stringMatching(/sent an 8-digit verification code to your email/i));
   });
 
   it('uses the complete signup form for an account that needs a student profile', async () => {
@@ -186,10 +200,9 @@ describe('LibTrack account screens', () => {
     fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'jordan@example.test' } });
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'existing-password' } });
 
-    submitForm('Sign in to your library');
+    submitForm('Student sign in');
 
-    expect(signIn).toHaveBeenCalledWith('jordan@example.test', 'existing-password', 'STUDENT');
-    await waitFor(() => expect(screen.getByTestId('current-route').textContent).toBe('/dashboard'));
-    expect(await screen.findByRole('heading', { name: 'Library overview' })).toBeTruthy();
+    expect(signIn).toHaveBeenCalledWith('jordan@example.test', 'existing-password');
+    await waitFor(() => expect(screen.getByTestId('current-route').textContent).toBe('/student'));
   });
 });
