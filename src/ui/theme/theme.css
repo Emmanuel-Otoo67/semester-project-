@@ -1012,3 +1012,21 @@ html[data-theme] body { background: var(--theme-bg); color: var(--theme-text); t
   .portal-choice-card .portal-choice-student,
   .portal-choice-card .portal-choice-staff { grid-column: 1; }
 }
+
+/* Keep dashboard chart and activity text legible on matte dark panels. */
+:root[data-theme="dark"] .workspace-availability .workspace-panel-heading h2,
+:root[data-theme="dark"] .workspace-availability .workspace-ring > div strong,
+:root[data-theme="dark"] .workspace-availability .workspace-availability-legend strong,
+:root[data-theme="dark"] .workspace-activity-panel .workspace-panel-heading h2,
+:root[data-theme="dark"] .workspace-activity-panel .workspace-activity strong {
+  color: var(--theme-text);
+}
+:root[data-theme="dark"] .workspace-availability .workspace-ring > div span,
+:root[data-theme="dark"] .workspace-availability .workspace-availability-legend > div,
+:root[data-theme="dark"] .workspace-availability .workspace-availability-legend p,
+:root[data-theme="dark"] .workspace-activity-panel .workspace-activity span {
+  color: var(--theme-muted);
+}
+:root[data-theme="dark"] .workspace-activity-panel .workspace-activity > div {
+  border-top-color: var(--theme-border);
+}
