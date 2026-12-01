@@ -960,6 +960,17 @@ html[data-theme] body { background: var(--theme-bg); color: var(--theme-text); t
 :root[data-theme="dark"] .student-main[data-view="overview"] .student-metrics article > small:last-child {
   color: var(--theme-muted);
 }
+:root[data-theme="dark"] .student-main[data-view="visits"] .student-visits-summary article {
+  border-color: var(--theme-border);
+  background: linear-gradient(145deg, var(--theme-raised), var(--theme-card));
+  color: var(--theme-text);
+}
+:root[data-theme="dark"] .student-main[data-view="visits"] .student-visits-summary article > span {
+  color: var(--theme-muted);
+}
+:root[data-theme="dark"] .student-main[data-view="visits"] .student-visits-summary article > strong {
+  color: var(--theme-gold-highlight);
+}
 :root[data-theme="dark"] .student-main:is([data-view="books"], [data-view="catalog"]) .student-empty-state {
   border-color: var(--theme-border-soft);
   background: color-mix(in srgb, var(--theme-raised) 76%, transparent);
