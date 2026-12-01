@@ -951,6 +951,30 @@ html[data-theme] body { background: var(--theme-bg); color: var(--theme-text); t
 :root[data-theme="dark"] .student-profile dd,
 :root[data-theme="dark"] .student-qr strong,
 :root[data-theme="dark"] .student-book-grid h3 { color: #d9d2c5; }
+:root[data-theme="dark"] .student-main[data-view="overview"] .student-metrics article > strong,
+:root[data-theme="dark"] .student-main[data-view="overview"] .student-metrics article > .student-metric-label,
+:root[data-theme="dark"] .student-main[data-view="books"] .student-books-summary article > strong {
+  color: var(--theme-text);
+}
+:root[data-theme="dark"] .student-main[data-view="books"] .student-books-summary article > span,
+:root[data-theme="dark"] .student-main[data-view="overview"] .student-metrics article > small:last-child {
+  color: var(--theme-muted);
+}
+:root[data-theme="dark"] .student-main:is([data-view="books"], [data-view="catalog"]) .student-empty-state {
+  border-color: var(--theme-border-soft);
+  background: color-mix(in srgb, var(--theme-raised) 76%, transparent);
+}
+:root[data-theme="dark"] .student-main:is([data-view="books"], [data-view="catalog"]) .student-empty-state > strong {
+  color: var(--theme-text);
+}
+:root[data-theme="dark"] .student-main:is([data-view="books"], [data-view="catalog"]) .student-empty-state > p {
+  color: var(--theme-muted);
+}
+:root[data-theme="dark"] .student-main:is([data-view="books"], [data-view="catalog"]) .student-empty-state > span {
+  border-color: var(--theme-border-soft);
+  background: color-mix(in srgb, var(--theme-gold) 12%, var(--theme-card));
+  color: var(--theme-gold-highlight);
+}
 :root[data-theme="dark"] .workspace-page-skeleton,
 :root[data-theme="dark"] .workspace-settings-skeleton,
 :root[data-theme="dark"] .workspace-dashboard-skeleton,
