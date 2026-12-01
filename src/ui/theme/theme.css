@@ -1057,6 +1057,9 @@ html[data-theme] body { background: var(--theme-bg); color: var(--theme-text); t
 :root[data-theme="dark"] .workspace-main[data-view="reports"] .workspace-chart-bars small {
   color: var(--theme-muted);
 }
+:root[data-theme="dark"] .workspace-main[data-view="reports"] .workspace-report-inventory > article > strong {
+  color: var(--theme-text);
+}
 :root[data-theme="dark"] .workspace-main[data-view="reports"] .workspace-chart-bars > div > div {
   background: #28251f;
 }
