@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ArrowRight, LoaderCircle } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
+import brandMark from '../assets/libtrack-mark.jpg';
 import { AuthProvider, useAuth } from '../auth/AuthProvider';
 import { StudentSignupProvider, useStudentSignup } from '../auth/StudentSignupProvider';
 import { supabase } from '../auth/supabase';
@@ -14,6 +15,19 @@ const KioskPage = lazy(() => import('../portal/KioskPage').then(module => ({ def
 const EntranceAttendancePage = lazy(() => import('../portal/EntranceAttendancePage').then(module => ({ default: module.EntranceAttendancePage })));
 
 const localDemoMode = import.meta.env.VITE_LIBTRACK_LOCAL_DEV === 'true';
+
+function GoogleSignInLoading() {
+  return <main className="auth-shell google-auth-shell">
+    <section className="google-auth-loader" role="status" aria-live="polite" aria-busy="true">
+      <div className="google-auth-mark" aria-hidden="true"><span/><img src={brandMark} alt="" /></div>
+      <BrandLogo className="google-auth-wordmark" />
+      <p className="google-auth-kicker">GOOGLE SIGN IN</p>
+      <h1>Checking your LibTrack profile</h1>
+      <p className="google-auth-copy">Confirming your account and opening your workspace.</p>
+      <div className="google-auth-progress" aria-hidden="true"><span/><span/><span/></div>
+    </section>
+  </main>;
+}
 
 function SignInChoiceRoute() {
   return <main className="auth-shell portal-choice-shell"><section className="auth-card portal-choice-card" aria-labelledby="portal-choice-title">
@@ -86,7 +100,7 @@ function GoogleCallbackRoute() {
   const { loading, session, staff, student, error, signOut } = useAuth();
   const params = new URLSearchParams(window.location.search);
   const audience = params.get('audience') === 'staff' ? 'STAFF' : 'STUDENT';
-  if (loading) return <main className="auth-shell"><div className="auth-card auth-loading"><LoaderCircle className="spin" /><span>Finishing Google sign-in…</span></div></main>;
+  if (loading) return <GoogleSignInLoading />;
   if (session && audience === 'STUDENT' && student) return <Navigate to="/student" replace />;
   if (session && audience === 'STAFF' && staff) return <Navigate to="/dashboard" replace />;
   if (session && audience === 'STUDENT' && staff) return <Navigate to="/dashboard" replace />;
