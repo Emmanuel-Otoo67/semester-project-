@@ -630,3 +630,65 @@ html[data-theme] body { background: var(--theme-bg); color: var(--theme-text); t
 @media (prefers-reduced-motion: reduce) {
   .account-auth-progress-mark { animation: none; }
 }
+
+/* Portal chooser: a wider two-choice layout that collapses cleanly on phones. */
+.portal-choice-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 590px);
+  padding: clamp(30px, 5vw, 46px);
+}
+.portal-choice-card > .auth-brand,
+.portal-choice-card > .auth-kicker,
+.portal-choice-card > h1,
+.portal-choice-card > .auth-copy,
+.portal-choice-card > .portal-choice-signup { grid-column: 1 / -1; }
+.portal-choice-card > .auth-brand { margin: 0 0 8px; }
+.portal-choice-card > .auth-kicker { margin: 0; }
+.portal-choice-card > h1 { margin: 0; }
+.portal-choice-card > .auth-copy { margin: 0 0 5px; }
+.portal-choice-card .portal-choice-student,
+.portal-choice-card .portal-choice-staff { min-width: 0; min-height: 50px; height: auto; margin: 0; padding: 0 14px; }
+.portal-choice-card .portal-choice-signup { margin: 7px 0 0; padding-top: 16px; }
+
+/* Auth-required fallbacks share the same black and gold visual language. */
+.auth-shell.auth-fallback-shell {
+  background: radial-gradient(ellipse at 78% 12%, rgba(253,191,45,.13), transparent 34%),
+    radial-gradient(ellipse at 12% 92%, rgba(253,191,45,.07), transparent 32%), #080808;
+  color: #f5f2ea;
+}
+.auth-fallback-card {
+  width: min(100%, 490px);
+  border-color: rgba(253,191,45,.23);
+  background: linear-gradient(145deg, rgba(28,28,28,.96), rgba(12,12,12,.97));
+  box-shadow: 0 28px 80px rgba(0,0,0,.52), inset 0 1px rgba(255,255,255,.07);
+  color: #f5f2ea;
+}
+.auth-fallback-card .auth-brand { margin-bottom: 30px; }
+.auth-fallback-card .auth-kicker { color: #f4c84f; }
+.auth-fallback-card h1 { color: #f5f2ea; }
+.auth-fallback-card .auth-copy { color: #b7b3aa; }
+.auth-fallback-card .auth-copy[role="alert"] {
+  margin: 18px 0 21px;
+  padding: 14px 15px;
+  border: 1px solid rgba(253,191,45,.25);
+  border-left: 3px solid #fdbf2d;
+  border-radius: 12px;
+  background: rgba(253,191,45,.075);
+  color: #f2dfad;
+}
+.auth-fallback-card .auth-primary {
+  min-height: 48px;
+  border: 1px solid rgba(255,222,145,.48);
+  background: linear-gradient(135deg,#ffd45f,#fdbf2d 68%,#efaa11);
+  color: #111;
+}
+.auth-fallback-card .auth-primary:hover { filter: brightness(1.04); }
+.auth-fallback-card :where(button,a):focus-visible { outline: 3px solid #ffe08a; outline-offset: 3px; }
+
+@media (max-width: 560px) {
+  .portal-choice-card { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .portal-choice-card .portal-choice-student,
+  .portal-choice-card .portal-choice-staff { grid-column: 1; }
+}

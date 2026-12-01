@@ -91,7 +91,7 @@ function GoogleCallbackRoute() {
   if (session && audience === 'STAFF' && staff) return <Navigate to="/dashboard" replace />;
   if (session && audience === 'STUDENT' && staff) return <Navigate to="/dashboard" replace />;
   if (session && audience === 'STAFF' && student) return <Navigate to="/student" replace />;
-  return <main className="auth-shell"><section className="auth-card">
+  return <main className="auth-shell auth-fallback-shell"><section className="auth-card auth-fallback-card">
     <div className="auth-brand"><BrandLogo className="brand-logo-auth-card" /></div>
     <p className="auth-kicker">GOOGLE SIGN IN</p>
     <h1>LibTrack profile required</h1>
@@ -119,7 +119,7 @@ function DashboardRoute() {
     return <Navigate to="/sign-in" replace />;
   }
 
-  return <main className="auth-shell"><section className="auth-card">
+  return <main className="auth-shell auth-fallback-shell"><section className="auth-card auth-fallback-card">
     <div className="auth-brand"><BrandLogo className="brand-logo-auth-card" /></div>
     <p className="auth-kicker">LOCAL DEVELOPMENT</p><h1>Local workspace unavailable</h1>
     <p className="auth-copy" role="alert">{error ?? 'The API did not confirm local development mode.'}</p>
